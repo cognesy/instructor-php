@@ -35,12 +35,10 @@ class UpdateAction
     ): IssueDTO {
         $issues = $this->store->load($filePath, allowMissing: false);
 
-        $found = false;
         foreach ($issues as $idx => $issue) {
             if ($issue->id !== $id) {
                 continue;
             }
-            $found = true;
             $issues[$idx] = $this->applyUpdate(
                 $issue,
                 $title,
@@ -61,10 +59,7 @@ class UpdateAction
             return $issues[$idx];
         }
 
-        if (!$found) {
-            throw new RuntimeException("Issue not found: {$id}");
-        }
-        return $issues[0]; // unreachable, kept for type-safety
+        throw new RuntimeException("Issue not found: {$id}");
     }
 
     private function applyUpdate(

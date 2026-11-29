@@ -33,6 +33,7 @@ class ClassInfo
         return new self($class);
     }
 
+    /** @return class-string */
     public function getClass() : string {
         return $this->class;
     }

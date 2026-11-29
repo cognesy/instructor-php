@@ -26,12 +26,10 @@ class DepAddAction
         ?string $createdAt,
     ): IssueDTO {
         $issues = $this->store->load($filePath, allowMissing: false);
-        $found = false;
         foreach ($issues as $idx => $issue) {
             if ($issue->id !== $issueId) {
                 continue;
             }
-            $found = true;
             $deps = $issue->dependencies;
             if ($this->depExists($deps, $dependsOnId)) {
                 return $issue;
@@ -47,10 +45,7 @@ class DepAddAction
             $this->store->save($filePath, $issues);
             return $issues[$idx];
         }
-        if (!$found) {
-            throw new RuntimeException("Issue not found: {$issueId}");
-        }
-        return $issues[0]; // unreachable
+        throw new RuntimeException("Issue not found: {$issueId}");
     }
 
     /**
