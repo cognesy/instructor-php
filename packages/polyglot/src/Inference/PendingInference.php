@@ -9,6 +9,7 @@ use Cognesy\Polyglot\Inference\Core\InferenceExecutionSession;
 use Cognesy\Polyglot\Inference\Data\InferenceExecution;
 use Cognesy\Polyglot\Inference\Data\InferenceResponse;
 use Cognesy\Polyglot\Inference\Streaming\InferenceStream;
+use Cognesy\Polyglot\Support\Retry\CanDelayRetries;
 use Psr\EventDispatcher\EventDispatcherInterface;
 
 /**
@@ -33,12 +34,14 @@ class PendingInference
         CanProcessInferenceRequest $driver,
         EventDispatcherInterface   $eventDispatcher,
         ?CanSignalInferenceCancellation $cancellation = null,
+        ?CanDelayRetries $retryDelay = null,
     ) {
         $this->session = new InferenceExecutionSession(
             execution: $execution,
             driver: $driver,
             events: $eventDispatcher,
             cancellation: $cancellation,
+            retryDelay: $retryDelay,
         );
     }
 

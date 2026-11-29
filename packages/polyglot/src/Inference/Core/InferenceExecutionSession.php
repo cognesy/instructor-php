@@ -13,6 +13,7 @@ use Cognesy\Polyglot\Inference\Data\InferenceUsage;
 use Cognesy\Polyglot\Inference\Enums\InferenceFailureAction;
 use Cognesy\Polyglot\Inference\Exceptions\InferenceCancelledException;
 use Cognesy\Polyglot\Inference\Streaming\InferenceStream;
+use Cognesy\Polyglot\Support\Retry\CanDelayRetries;
 use InvalidArgumentException;
 use Psr\EventDispatcher\EventDispatcherInterface;
 
@@ -75,13 +76,14 @@ final class InferenceExecutionSession
         private readonly EventDispatcherInterface $events,
         ?callable $monotonicNanoReader = null,
         private readonly ?CanSignalInferenceCancellation $cancellation = null,
+        ?CanDelayRetries $retryDelay = null,
     ) {
         $this->emitter = new InferenceLifecycleEmitter(
             events: $events,
             executionCorrelation: $execution->request()->telemetryCorrelation(),
             monotonicNanoReader: $monotonicNanoReader,
         );
-        $this->retry = new InferenceRetryLoop($execution->request()->retryPolicy());
+        $this->retry = new InferenceRetryLoop($execution->request()->retryPolicy(), $retryDelay);
     }
 
     public function isStreamed(): bool {

@@ -36,10 +36,11 @@
         "fromProvider": "static fromProvider(Cognesy\\Polyglot\\Inference\\LLMProvider $provider, ?Cognesy\\Events\\Contracts\\CanHandleEvents $events=, ?Cognesy\\Http\\Contracts\\CanSendHttpRequests $httpClient=, ?Cognesy\\Http\\Contracts\\CanManageStreamCache $streamCacheManager=, ?Cognesy\\Polyglot\\Inference\\Contracts\\CanProvideInferenceDrivers $drivers=, ?Cognesy\\Polyglot\\Inference\\Models\\ModelCatalog $models=): Cognesy\\Polyglot\\Inference\\InferenceRuntime",
         "onEvent": "onEvent(string $class, callable $listener, int $priority=): Cognesy\\Polyglot\\Inference\\InferenceRuntime",
         "wiretap": "wiretap(callable $listener): Cognesy\\Polyglot\\Inference\\InferenceRuntime",
-        "withCancellation": "withCancellation(Cognesy\\Polyglot\\Inference\\Contracts\\CanSignalInferenceCancellation $cancellation): Cognesy\\Polyglot\\Inference\\InferenceRuntime"
+        "withCancellation": "withCancellation(Cognesy\\Polyglot\\Inference\\Contracts\\CanSignalInferenceCancellation $cancellation): Cognesy\\Polyglot\\Inference\\InferenceRuntime",
+        "withRetryDelay": "withRetryDelay(Cognesy\\Polyglot\\Support\\Retry\\CanDelayRetries $retryDelay): Cognesy\\Polyglot\\Inference\\InferenceRuntime"
     },
     "Cognesy\\Polyglot\\Inference\\PendingInference": {
-        "__construct": "__construct(Cognesy\\Polyglot\\Inference\\Data\\InferenceExecution $execution, Cognesy\\Polyglot\\Inference\\Contracts\\CanProcessInferenceRequest $driver, Psr\\EventDispatcher\\EventDispatcherInterface $eventDispatcher, ?Cognesy\\Polyglot\\Inference\\Contracts\\CanSignalInferenceCancellation $cancellation=): mixed",
+        "__construct": "__construct(Cognesy\\Polyglot\\Inference\\Data\\InferenceExecution $execution, Cognesy\\Polyglot\\Inference\\Contracts\\CanProcessInferenceRequest $driver, Psr\\EventDispatcher\\EventDispatcherInterface $eventDispatcher, ?Cognesy\\Polyglot\\Inference\\Contracts\\CanSignalInferenceCancellation $cancellation=, ?Cognesy\\Polyglot\\Support\\Retry\\CanDelayRetries $retryDelay=): mixed",
         "asJson": "asJson(): string",
         "asJsonData": "asJsonData(): array",
         "asToolCallJson": "asToolCallJson(): string",

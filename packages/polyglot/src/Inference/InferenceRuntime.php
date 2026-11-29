@@ -23,6 +23,7 @@ use Cognesy\Polyglot\Inference\Drivers\BaseInferenceRequestDriver;
 use Cognesy\Polyglot\Inference\Events\InferenceDriverBuilt;
 use Cognesy\Polyglot\Inference\Models\ModelCatalog;
 use Cognesy\Polyglot\Support\Redaction\SensitiveDataRedactor;
+use Cognesy\Polyglot\Support\Retry\CanDelayRetries;
 use InvalidArgumentException;
 use Override;
 
@@ -31,6 +32,7 @@ final class InferenceRuntime implements CanCreateInference
     private readonly ?ModelCatalog $models;
     private readonly InferenceRequestPreflight $preflight;
     private ?CanSignalInferenceCancellation $cancellation = null;
+    private ?CanDelayRetries $retryDelay = null;
 
     public function __construct(
         private readonly CanProcessInferenceRequest $driver,
@@ -61,6 +63,7 @@ final class InferenceRuntime implements CanCreateInference
             driver: $this->driver,
             eventDispatcher: $this->events,
             cancellation: $this->cancellation,
+            retryDelay: $this->retryDelay,
         );
     }
 
@@ -71,6 +74,13 @@ final class InferenceRuntime implements CanCreateInference
     public function withCancellation(CanSignalInferenceCancellation $cancellation): self {
         $copy = clone $this;
         $copy->cancellation = $cancellation;
+        return $copy;
+    }
+
+    /** Selects how retry backoff waits; the default uses synchronous sleep. */
+    public function withRetryDelay(CanDelayRetries $retryDelay): self {
+        $copy = clone $this;
+        $copy->retryDelay = $retryDelay;
         return $copy;
     }
 
