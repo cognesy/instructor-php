@@ -9,19 +9,41 @@ use Cognesy\Agents\Data\AgentStep;
 use Cognesy\Agents\Data\AgentStepId;
 use Cognesy\Agents\Enums\ExecutionStatus;
 use Cognesy\Agents\Exceptions\AgentException;
+use Cognesy\Messages\Message;
 use Cognesy\Messages\Messages;
+use Stringable;
 use Cognesy\Polyglot\Inference\Data\InferenceResponse;
 use Cognesy\Polyglot\Inference\Data\InferenceUsage;
 
-it('appends a user message to the default section', function () {
+it('appends a user message to the default section', function (string|Stringable|Message $input) {
     $state = AgentState::empty();
 
-    $next = $state->withUserMessage('Hello');
+    $next = $state->withUserMessage($input);
 
     $messages = $next->messages()->all();
     expect($messages)->toHaveCount(1)
         ->and($messages[0]->role()->value)->toBe('user')
-        ->and($messages[0]->content()->toString())->toBe('Hello');
+        ->and($messages[0]->content()->toString())->toBe('Hello')
+        ->and($state->messages()->count())->toBe(0);
+})->with([
+    'string' => 'Hello',
+    'message' => fn () => Message::asUser('Hello'),
+    'stringable' => fn () => new class implements Stringable {
+        public function __toString(): string {
+            return 'Hello';
+        }
+    },
+]);
+
+it('provides a fresh continuation without starting an execution', function () {
+    $state = AgentState::empty();
+    $continuation = $state->executionContinuation();
+
+    expect($continuation->shouldStop())->toBeFalse()
+        ->and($continuation->stopSignals()->hasAny())->toBeFalse()
+        ->and($continuation->isContinuationRequested())->toBeFalse()
+        ->and($state->status())->toBeNull()
+        ->and($state->hasCurrentExecution())->toBeFalse();
 });
 
 it('resets execution state for continuation', function () {

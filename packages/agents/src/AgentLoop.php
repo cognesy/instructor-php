@@ -280,7 +280,7 @@ readonly class AgentLoop implements CanControlAgentLoop, CanAcceptEventHandler
     }
 
     private function shouldStopAtCheckpoint(AgentState $state): bool {
-        $shouldStop = $state->executionContinuation()?->shouldStop() ?? false;
+        $shouldStop = $state->executionContinuation()->shouldStop();
         if ($shouldStop) {
             $this->emitContinuationEvaluated($state);
         }

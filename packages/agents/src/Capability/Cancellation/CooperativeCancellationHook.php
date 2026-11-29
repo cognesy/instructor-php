@@ -14,7 +14,7 @@ final readonly class CooperativeCancellationHook implements HookInterface
 
     #[Override]
     public function handle(HookContext $context): HookContext {
-        if ($context->state()->executionContinuation()?->stopSignal() !== null) {
+        if ($context->state()->executionContinuation()->stopSignal() !== null) {
             return $context;
         }
 

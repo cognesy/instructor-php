@@ -188,7 +188,10 @@ final readonly class AgentState
     }
 
     public function withUserMessage(string|Stringable|Message $message): self {
-        $userMessage = Messages::fromAny(Message::asUser($message instanceof Stringable && !$message instanceof Message ? (string) $message : $message));
+        $userMessage = Messages::fromAny(Message::asUser(match (true) {
+            $message instanceof Stringable => (string) $message,
+            default => $message,
+        }));
         return $this->with(context: $this->context->withAppendedMessages($userMessage));
     }
 
@@ -372,7 +375,7 @@ final readonly class AgentState
 
     public function stopSignal(): ?StopSignal {
         $fromStep = $this->lastStepExecution()?->continuation()->stopSignal();
-        $fromExecution = $this->executionContinuation()?->stopSignal();
+        $fromExecution = $this->executionContinuation()->stopSignal();
 
         return $this->higherPriorityStopSignal($fromStep, $fromExecution);
     }
@@ -401,7 +404,7 @@ final readonly class AgentState
         return $this->execution?->shouldStop() ?? true;
     }
 
-    public function executionContinuation(): ?ExecutionContinuation {
+    public function executionContinuation(): ExecutionContinuation {
         return $this->ensureExecution()->continuation();
     }
 
@@ -438,7 +441,7 @@ final readonly class AgentState
             'hasExecution' => $this->execution !== null,
             'executionId' => $this->execution?->executionId()->toString(),
             'steps' => $this->stepCount(),
-            'continuation' => $this->executionContinuation()?->explain() ?? '-',
+            'continuation' => $this->executionContinuation()->explain(),
             'hasErrors' => $this->hasErrors() ?? false,
             'errors' => $this->errors(),
             'usage' => $this->usage()->toArray(),
