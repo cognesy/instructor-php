@@ -237,11 +237,11 @@ final readonly class ExecutionState
         return [
             'executionId' => $this->executionId->value,
             'status' => $this->status->value,
-            'startedAt' => $this->startedAt->format(DateTimeImmutable::ATOM),
-            'completedAt' => $this->completedAt?->format(DateTimeImmutable::ATOM),
+            'startedAt' => $this->startedAt->format('Y-m-d\TH:i:s.uP'),
+            'completedAt' => $this->completedAt?->format('Y-m-d\TH:i:s.uP'),
             'stepExecutions' => $this->stepExecutions->toArray(),
             'continuation' => $this->continuation->toArray(),
-            'currentStepStartedAt' => $this->currentStepStartedAt?->format(DateTimeImmutable::ATOM),
+            'currentStepStartedAt' => $this->currentStepStartedAt?->format('Y-m-d\TH:i:s.uP'),
             'currentStep' => $this->currentStep?->toArray(),
         ];
     }

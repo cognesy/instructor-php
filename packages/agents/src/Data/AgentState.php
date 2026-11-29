@@ -451,8 +451,8 @@ final readonly class AgentState
         return [
             'agentId' => $this->agentId->value,
             'parentAgentId' => $this->parentAgentId?->value,
-            'createdAt' => $this->createdAt->format(DateTimeImmutable::ATOM),
-            'updatedAt' => $this->updatedAt->format(DateTimeImmutable::ATOM),
+            'createdAt' => $this->createdAt->format('Y-m-d\TH:i:s.uP'),
+            'updatedAt' => $this->updatedAt->format('Y-m-d\TH:i:s.uP'),
             'context' => $this->context->toArray(),
             'llmConfig' => $this->llmConfig?->toArray(),
             'executionCount' => $this->executionCount,
