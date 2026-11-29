@@ -20,11 +20,14 @@ use Cognesy\Polyglot\Embeddings\Data\EmbeddingsRequest;
 use Cognesy\Polyglot\Embeddings\Events\EmbeddingsDriverBuilt;
 use Cognesy\Polyglot\Embeddings\Models\ModelCatalog;
 use Cognesy\Polyglot\Support\Redaction\SensitiveDataRedactor;
+use Cognesy\Polyglot\Support\Retry\CanDelayRetries;
 use InvalidArgumentException;
 use Override;
 
 final class EmbeddingsRuntime implements CanCreateEmbeddings
 {
+    private ?CanDelayRetries $retryDelay = null;
+
     public function __construct(
         private readonly CanHandleVectorization $driver,
         private readonly CanHandleEvents $events,
@@ -53,7 +56,15 @@ final class EmbeddingsRuntime implements CanCreateEmbeddings
             request: $request,
             driver: $this->driver,
             events: $this->events,
+            retryDelay: $this->retryDelay,
         );
+    }
+
+    /** Selects how retry backoff waits; the default uses synchronous sleep. */
+    public function withRetryDelay(CanDelayRetries $retryDelay): self {
+        $copy = clone $this;
+        $copy->retryDelay = $retryDelay;
+        return $copy;
     }
 
     public static function fromConfig(
