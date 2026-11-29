@@ -13,6 +13,7 @@ use Cognesy\Polyglot\Inference\Contracts\CanCreateInference;
 use Cognesy\Polyglot\Inference\Contracts\CanProcessInferenceRequest;
 use Cognesy\Polyglot\Inference\Contracts\CanProvideInferenceDrivers;
 use Cognesy\Polyglot\Inference\Contracts\CanResolveLLMConfig;
+use Cognesy\Polyglot\Inference\Contracts\CanSignalInferenceCancellation;
 use Cognesy\Polyglot\Inference\Contracts\HasExplicitInferenceDriver;
 use Cognesy\Polyglot\Inference\Core\InferenceRequestPreflight;
 use Cognesy\Polyglot\Inference\Creation\InferenceDriverRegistry;
@@ -29,6 +30,7 @@ final class InferenceRuntime implements CanCreateInference
 {
     private readonly ?ModelCatalog $models;
     private readonly InferenceRequestPreflight $preflight;
+    private ?CanSignalInferenceCancellation $cancellation = null;
 
     public function __construct(
         private readonly CanProcessInferenceRequest $driver,
@@ -58,7 +60,18 @@ final class InferenceRuntime implements CanCreateInference
             execution: InferenceExecution::fromRequest($request),
             driver: $this->driver,
             eventDispatcher: $this->events,
+            cancellation: $this->cancellation,
         );
+    }
+
+    /**
+     * Returns a runtime whose inferences observe the given cancellation token: checked before a
+     * request is sent and between streamed deltas.
+     */
+    public function withCancellation(CanSignalInferenceCancellation $cancellation): self {
+        $copy = clone $this;
+        $copy->cancellation = $cancellation;
+        return $copy;
     }
 
     public static function fromConfig(

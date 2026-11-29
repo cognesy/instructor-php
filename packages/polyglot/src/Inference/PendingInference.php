@@ -4,6 +4,7 @@ namespace Cognesy\Polyglot\Inference;
 
 use Cognesy\Messages\Message;
 use Cognesy\Polyglot\Inference\Contracts\CanProcessInferenceRequest;
+use Cognesy\Polyglot\Inference\Contracts\CanSignalInferenceCancellation;
 use Cognesy\Polyglot\Inference\Core\InferenceExecutionSession;
 use Cognesy\Polyglot\Inference\Data\InferenceExecution;
 use Cognesy\Polyglot\Inference\Data\InferenceResponse;
@@ -31,11 +32,13 @@ class PendingInference
         InferenceExecution         $execution,
         CanProcessInferenceRequest $driver,
         EventDispatcherInterface   $eventDispatcher,
+        ?CanSignalInferenceCancellation $cancellation = null,
     ) {
         $this->session = new InferenceExecutionSession(
             execution: $execution,
             driver: $driver,
             events: $eventDispatcher,
+            cancellation: $cancellation,
         );
     }
 
