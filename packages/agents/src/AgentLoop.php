@@ -140,6 +140,7 @@ readonly class AgentLoop implements CanControlAgentLoop, CanAcceptEventHandler
                         break;
                     }
 
+                    $state = $state->withCurrentStepStarted();
                     $stepStarted = true;
                     $state = $this->handleToolUse($state, $driver);
                 } catch (AgentStopException $stop) {

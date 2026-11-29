@@ -39,7 +39,7 @@ final readonly class ExecutionState
             completedAt: null,
             stepExecutions: StepExecutions::empty(),
             continuation: ExecutionContinuation::fresh(),
-            currentStepStartedAt: new DateTimeImmutable(),
+            currentStepStartedAt: null,
             currentStep: null,
         );
     }
@@ -224,11 +224,15 @@ final readonly class ExecutionState
         return $this->with(continuation: $this->continuation->withNewStopSignal($signal));
     }
 
+    public function withCurrentStepStarted(): self {
+        return match ($this->currentStepStartedAt) {
+            null => $this->with(currentStepStartedAt: new DateTimeImmutable()),
+            default => $this,
+        };
+    }
+
     public function withCurrentStep(AgentStep $step): self {
-        return $this->with(
-            currentStepStartedAt: new DateTimeImmutable(),
-            currentStep: $step,
-        );
+        return $this->withCurrentStepStarted()->with(currentStep: $step);
     }
 
     // SERIALIZATION ///////////////////////////////////////

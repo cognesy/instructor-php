@@ -161,6 +161,10 @@ final readonly class AgentState
         return $this->with(execution: $this->ensureExecution()->withStopSignal($signal));
     }
 
+    public function withCurrentStepStarted(): self {
+        return $this->with(execution: $this->ensureExecution()->withCurrentStepStarted());
+    }
+
     public function withCurrentStep(AgentStep $step): self {
         $execution = $this->ensureExecution();
         $context = match (true) {
