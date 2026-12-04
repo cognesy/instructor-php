@@ -17,7 +17,11 @@ final readonly class ScraperConfig
         public string $defaultScraper = 'none',
         public array $scrapers = [],
         array $fallbackScrapers = [],
+        public int $cacheTtlSeconds = 0,
     ) {
+        if ($cacheTtlSeconds < 0) {
+            throw new InvalidArgumentException('cacheTtlSeconds cannot be negative');
+        }
         if (!array_is_list($fallbackScrapers)) {
             throw new InvalidArgumentException('fallbackScrapers must be an ordered list');
         }
@@ -47,6 +51,11 @@ final readonly class ScraperConfig
             throw new InvalidArgumentException('Invalid fallbackScrapers value in ScraperConfig');
         }
 
+        $cacheTtlSeconds = $data['cacheTtlSeconds'] ?? 0;
+        if (!is_int($cacheTtlSeconds)) {
+            throw new InvalidArgumentException('cacheTtlSeconds must be an integer');
+        }
+
         $normalized = [];
         foreach ($scrapers as $name => $node) {
             if (!is_string($name) || $name === '' || !is_array($node)) {
@@ -67,6 +76,7 @@ final readonly class ScraperConfig
             defaultScraper: $defaultScraper,
             scrapers: $normalized,
             fallbackScrapers: $fallbackScrapers,
+            cacheTtlSeconds: $cacheTtlSeconds,
         );
     }
 

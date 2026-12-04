@@ -6,6 +6,7 @@ use Cognesy\Auxiliary\Web\Config\ScraperConfig;
 use Cognesy\Auxiliary\Web\Contracts\CanGetUrlContent;
 use Cognesy\Auxiliary\Web\Scrapers\BasicReader;
 use Cognesy\Auxiliary\Web\Scrapers\BrowsershotDriver;
+use Cognesy\Auxiliary\Web\Scrapers\CachedScraper;
 use Cognesy\Auxiliary\Web\Scrapers\FallbackScraper;
 use Cognesy\Auxiliary\Web\Scrapers\FirecrawlDriver;
 use Cognesy\Auxiliary\Web\Scrapers\JinaReaderDriver;
@@ -17,13 +18,16 @@ class Scraper
 {
     public static function fromDriver(string $scraper = '', ?ScraperConfig $config = null) : CanGetUrlContent {
         $config ??= new ScraperConfig();
-        $primary = self::makeDriver($config->selectedScraper($scraper), $config);
-        if ($scraper !== '' || $config->fallbackScrapers === []) {
-            return $primary;
+        $driver = self::makeDriver($config->selectedScraper($scraper), $config);
+        if ($scraper === '' && $config->fallbackScrapers !== []) {
+            $fallbacks = array_map(fn(string $name): CanGetUrlContent => self::makeDriver($name, $config), $config->fallbackScrapers);
+            $driver = new FallbackScraper($driver, ...$fallbacks);
         }
 
-        $fallbacks = array_map(fn(string $name): CanGetUrlContent => self::makeDriver($name, $config), $config->fallbackScrapers);
-        return new FallbackScraper($primary, ...$fallbacks);
+        if ($config->cacheTtlSeconds === 0) {
+            return $driver;
+        }
+        return new CachedScraper($driver, $config->cacheTtlSeconds);
     }
 
     private static function makeDriver(string $scraper, ScraperConfig $config): CanGetUrlContent {
