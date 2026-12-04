@@ -24,7 +24,7 @@ $args = (new StructuredOutput)->with(
 
 // Call the function with extracted arguments
 saveUser(...$args);
-// @doctest id="4f58"
+// @doctest id="89ae"
 ```
 
 The docblock comment on the function is included in the schema sent to the LLM, giving it additional context about what the function does.
@@ -52,7 +52,7 @@ $args = (new StructuredOutput)->with(
 )->get();
 
 (new DataStore)->saveUser(...$args);
-// @doctest id="de2f"
+// @doctest id="aebb"
 ```
 
 ## Extracting Arguments for a Callable
@@ -76,7 +76,7 @@ $args = (new StructuredOutput)->with(
 )->get();
 
 $callable(...$args);
-// @doctest id="5f07"
+// @doctest id="b756"
 ```
 
 ## How It Works

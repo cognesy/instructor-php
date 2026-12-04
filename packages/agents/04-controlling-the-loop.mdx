@@ -27,7 +27,7 @@ $state = AgentState::empty()
 $finalState = $loop->execute($state);
 
 echo $finalState->finalResponse()->toString();
-// @doctest id="b37e"
+// @doctest id="c8a9"
 ```
 
 Internally, `execute()` is a thin wrapper around `iterate()` -- it simply
@@ -51,7 +51,7 @@ foreach ($loop->iterate($state) as $stepState) {
         $step?->usage()->total() ?? 0,
     );
 }
-// @doctest id="dce6"
+// @doctest id="55dd"
 ```
 
 Each yielded `$stepState` is a complete `AgentState` snapshot. You can
@@ -77,7 +77,7 @@ $state->stepCount();          // Number of completed steps
 $state->executionDuration();  // Total wall-clock time (seconds)
 $state->usage();              // Accumulated token usage across all steps
 $state->executionCount();     // How many times this agent has been executed
-// @doctest id="75a3"
+// @doctest id="0857"
 ```
 
 ### Step History
@@ -97,7 +97,7 @@ foreach ($state->stepExecutions()->all() as $stepExecution) {
         $stepExecution->duration(),
     );
 }
-// @doctest id="33c0"
+// @doctest id="6f04"
 ```
 
 For quick access to the most recent step:
@@ -108,7 +108,7 @@ $state->lastStepType();          // AgentStepType enum value
 $state->lastStepUsage();         // Token usage for the last step
 $state->lastStepDuration();      // Duration of the last step (seconds)
 $state->lastStepErrors();        // ErrorList from the last step
-// @doctest id="da0f"
+// @doctest id="35a3"
 ```
 
 ### Tool Execution Details
@@ -124,7 +124,7 @@ if ($toolExec !== null) {
     echo $toolExec->hasError();   // Whether the tool call failed
     echo $toolExec->value();      // The return value on success
 }
-// @doctest id="7533"
+// @doctest id="7fdd"
 ```
 
 To see all tool executions from the last step:
@@ -138,7 +138,7 @@ foreach ($state->lastStepToolExecutions()->all() as $toolExec) {
         $toolExec->hasError() ? 'ERROR: ' . $toolExec->errorMessage() : 'OK',
     );
 }
-// @doctest id="d09a"
+// @doctest id="4169"
 ```
 
 ### Stop Reason
@@ -164,7 +164,7 @@ match ($reason) {
     StopReason::UserRequested       => 'The user requested a stop',
     default                         => 'Unknown reason',
 };
-// @doctest id="5a65"
+// @doctest id="6033"
 ```
 
 You can also retrieve the full stop signal for additional context:
@@ -176,7 +176,7 @@ $signal->reason;   // StopReason enum
 $signal->message;  // Human-readable explanation
 $signal->context;  // Array of contextual data
 $signal->source;   // The class that emitted the signal
-// @doctest id="7826"
+// @doctest id="0091"
 ```
 
 
@@ -196,7 +196,7 @@ the execution ended mid-tool-use or with an error, this returns an empty
 if ($state->hasFinalResponse()) {
     echo $state->finalResponse()->toString();
 }
-// @doctest id="b09f"
+// @doctest id="d9bf"
 ```
 
 ### currentResponse()
@@ -208,7 +208,7 @@ you want to show the latest output even if the agent has not finished:
 
 ```php
 echo $state->currentResponse()->toString();
-// @doctest id="bf90"
+// @doctest id="88ae"
 ```
 
 A typical pattern after execution combines both:
@@ -217,7 +217,7 @@ A typical pattern after execution combines both:
 $text = $state->hasFinalResponse()
     ? $state->finalResponse()->toString()
     : $state->currentResponse()->toString();
-// @doctest id="1128"
+// @doctest id="0233"
 ```
 
 
@@ -244,7 +244,7 @@ $loop->onEvent(AgentStepCompleted::class, function (AgentStepCompleted $event) {
         $event->durationMs,
     );
 });
-// @doctest id="1630"
+// @doctest id="5e59"
 ```
 
 ### Wiretap (All Events)
@@ -256,7 +256,7 @@ invaluable for debugging and logging:
 $loop->wiretap(function (object $event) {
     echo get_class($event) . "\n";
 });
-// @doctest id="74c4"
+// @doctest id="75fd"
 ```
 
 ### Available Events
@@ -304,7 +304,7 @@ $info = $state->debug();
 //     'errors'         => ErrorList(...),
 //     'usage'          => ['input' => 150, 'output' => 42],
 // ]
-// @doctest id="6076"
+// @doctest id="03d0"
 ```
 
 This is particularly useful when logging or when you need a quick overview

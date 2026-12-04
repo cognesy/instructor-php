@@ -16,7 +16,7 @@ $response = Inference::using('openai')
     ->get();
 
 echo $response; // "Paris."
-// @doctest id="3308"
+// @doctest id="894c"
 ```
 
 `Messages::fromString()` wraps a plain string as a user message. You can also use
@@ -42,7 +42,7 @@ $text = Inference::using('openai')
         options: ['temperature' => 0.2],
     )
     ->get();
-// @doctest id="238b"
+// @doctest id="2e6c"
 ```
 
 All parameters on `with()` are optional -- pass only what you need:
@@ -80,7 +80,7 @@ $response = Inference::using('anthropic')
     ]))
     ->withOptions(['temperature' => 0.5])
     ->get();
-// @doctest id="893c"
+// @doctest id="ed4d"
 ```
 
 Each helper returns a new immutable instance, so you can safely branch from a shared base:
@@ -90,7 +90,7 @@ $base = Inference::using('openai')->withModel('gpt-6-luna');
 
 $creative = $base->withOptions(['temperature' => 0.9]);
 $precise  = $base->withOptions(['temperature' => 0.0]);
-// @doctest id="8f06"
+// @doctest id="0922"
 ```
 
 The full list of fluent helpers:
@@ -130,7 +130,7 @@ $response = Inference::using('openai')
     ->withModel('gpt-6-luna')
     ->withMessages($messages)
     ->get();
-// @doctest id="e867"
+// @doctest id="ec89"
 ```
 
 > The `asDeveloper()` method maps to OpenAI's developer role and is automatically
@@ -177,7 +177,7 @@ $response = Inference::using('openai')
     ->withModel('gpt-4o')
     ->withMessages($messages)
     ->get();
-// @doctest id="3d47"
+// @doctest id="7b6c"
 ```
 
 ## Using `InferenceRequest` Directly
@@ -200,7 +200,7 @@ $request = new InferenceRequest(
 $text = Inference::using('openai')
     ->withRequest($request)
     ->get();
-// @doctest id="28a4"
+// @doctest id="ea5a"
 ```
 
 `InferenceRequest` objects are immutable value objects. Use `with()` or the dedicated
@@ -213,5 +213,5 @@ $updated = $request->with(
     model: 'gpt-6-sol',
     options: ['temperature' => 0.7, 'reasoning_effort' => 'none'],
 );
-// @doctest id="80a1"
+// @doctest id="7763"
 ```
