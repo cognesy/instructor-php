@@ -5,6 +5,26 @@ namespace Cognesy\Agents\Tests\Unit\Stop;
 use Cognesy\Agents\Continuation\StopReason;
 use Cognesy\Agents\Continuation\StopSignal;
 use Cognesy\Agents\Continuation\StopSignals;
+use Cognesy\Agents\Continuation\AgentStopException;
+
+it('preserves each typed reason and signal metadata across stop exceptions', function (StopReason $reason) {
+    $signal = new StopSignal($reason, 'signal message', ['run' => 'fixture'], 'SignalSource');
+    $converted = StopSignal::fromStopException(new AgentStopException($signal));
+
+    expect($converted->toArray())->toBe($signal->toArray());
+})->with(array_map(fn(StopReason $reason) => [$reason], StopReason::cases()));
+
+it('applies explicit exception metadata overrides without dropping other signal context', function () {
+    $signal = StopSignal::userRequested('signal message', ['run' => 'fixture', 'key' => 'before'], 'SignalSource');
+    $converted = StopSignal::fromStopException(new AgentStopException(
+        $signal, context: ['key' => 'after', 'extra' => 1], source: 'ExceptionSource', message: 'override',
+    ));
+
+    expect($converted->reason)->toBe(StopReason::UserRequested)
+        ->and($converted->message)->toBe('override')
+        ->and($converted->context)->toBe(['run' => 'fixture', 'key' => 'after', 'extra' => 1])
+        ->and($converted->source)->toBe('ExceptionSource');
+});
 
 it('roundtrips stop signals through arrays', function () {
     $signal = new StopSignal(

@@ -91,7 +91,7 @@ describe('Agent event payload regression', function () {
 
     it('emits stop payload with stop signal reason/source/message', function () {
         $signal = new StopSignal(
-            reason: StopReason::Completed,
+            reason: StopReason::UserRequested,
             message: 'stop now',
             source: 'RegressionStop',
         );
@@ -133,11 +133,11 @@ describe('Agent event payload regression', function () {
         expect($continuation)->toBeInstanceOf(ContinuationEvaluated::class);
         expect($continuation->stepNumber)->toBe(0);
         expect($continuation->stopSignal())->not->toBeNull();
-        expect($continuation->stopSignal()?->reason)->toBe(StopReason::StopRequested);
+        expect($continuation->stopSignal()?->reason)->toBe(StopReason::UserRequested);
         expect($continuation->stopSignal()?->source)->toBe('RegressionStop');
         expect($continuation->stopSignal()?->message)->toBe('stop now');
         expect($stopped)->toBeInstanceOf(AgentExecutionStopped::class);
-        expect($stopped->stopReason)->toBe(StopReason::StopRequested);
+        expect($stopped->stopReason)->toBe(StopReason::UserRequested);
         expect($stopped->stopMessage)->toBe('stop now');
         expect($stopped->source)->toBe('RegressionStop');
         expect($completed)->toBeInstanceOf(AgentExecutionCompleted::class);
