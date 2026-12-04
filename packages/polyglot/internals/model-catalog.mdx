@@ -28,7 +28,7 @@ $profile = ModelCatalog::discover()->find('qwen', 'qwen3.8-max');
 if ($profile->capabilities->jsonSchema === SupportStatus::Supported) {
     // This exact route supports native JSON Schema.
 }
-// @doctest id="a13c"
+// @doctest id="77ef"
 ```
 
 `find()` never guesses by provider or model-family pattern. A missing pair returns a
@@ -60,7 +60,7 @@ $runtime = InferenceRuntime::fromConfig($config, drivers: $drivers);
 
 $first = Inference::fromRuntime($runtime)->withMessages($messages)->create();
 $second = Inference::fromRuntime($runtime)->withMessages($otherMessages)->create();
-// @doctest id="8af3"
+// @doctest id="33d0"
 ```
 
 Pass a catalog only when the application wants local capability enforcement, metadata, or facts
@@ -75,7 +75,7 @@ $catalog = ModelCatalog::discover()->overlay(
 );
 
 $runtime = InferenceRuntime::fromConfig($config, models: $catalog);
-// @doctest id="aac7"
+// @doctest id="7c5d"
 ```
 
 With this explicit composition, `InferenceRuntime` resolves the exact profile after applying a
@@ -100,7 +100,7 @@ $decisionRuntime = DecisionRuntime::fromConfig(
     $decisionConfig,
     models: DecisionModels::discover(),
 );
-// @doctest id="3d4b"
+// @doctest id="ff51"
 ```
 
 The effective request model is resolved before lookup. A request-level override
@@ -126,7 +126,7 @@ $decision->maxStateAndQuestionTokens;  // ?int
 $decision->capabilities->choice;       // DecisionPrimitiveSupport
 $decision->capabilities->noul;         // DecisionPrimitiveSupport
 $decision->capabilities->score;        // DecisionPrimitiveSupport
-// @doctest id="b38c"
+// @doctest id="9cbe"
 ```
 
 `discover()` resolves domain-specific model directories through the same application,
@@ -190,7 +190,7 @@ profile:
   capabilities:
     streaming: supported
   source: project
-# @doctest id="e426"
+# @doctest id="defe"
 ```
 
 Embedding and Decision records use the same strict envelope under
@@ -211,7 +211,7 @@ profile:
     choice: native
     noul: projected
     score: projected
-# @doctest id="517d"
+# @doctest id="e8cb"
 ```
 
 Decision primitive support accepts `native`, `projected`, `unsupported`, and
@@ -295,7 +295,7 @@ The packaged record directory is generated offline from source and override file
 packages/polyglot/bin/instructor-catalog build
 packages/polyglot/bin/instructor-catalog check
 packages/polyglot/bin/instructor-catalog validate
-# @doctest id="732b"
+# @doctest id="d584"
 ```
 
 These commands do not fetch provider APIs. Updating upstream facts is an explicit source-review
@@ -318,7 +318,7 @@ source diff directly in Git, then rebuild the deterministic runtime records:
 just models-build
 just models-check
 just models-validate
-# @doctest id="19d4"
+# @doctest id="386f"
 ```
 
 All three commands are offline. Build validates both inputs before changing output, writes readable

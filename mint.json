@@ -154,7 +154,10 @@
                 "release-notes/v0.12.3",
                 "release-notes/v0.12.2",
                 "release-notes/v0.12.0",
-                "release-notes/v0.8.0"
+                "release-notes/v0.8.0",
+                "release-notes/vunreleased-cooperatie-embedding-retries",
+                "release-notes/vunreleased-cooperatie-http-retries",
+                "release-notes/vunreleased-cooperatie-inference-retries"
             ]
         },
         {

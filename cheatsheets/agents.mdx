@@ -33,6 +33,7 @@ For narrative guidance and examples, use `packages/agents/docs/*.md`.
   - stop accessors: `stopSignal()`, `stopReason()`, `stopSource()`
   - control: `shouldStop()`, `forNextExecution()`
   - serialization: `debug()`, `toArray()`, `fromArray()`
+  - checkpoints preserve microsecond timestamps. Serialized tool executions carry `resultEncoding: json`; hydration decodes only explicitly marked results. Unmarked `result` values retain the raw-value hydration contract, so legacy JSON-encoded snapshots need an explicit migration rather than guessing from their text.
 - `Data\ExecutionState`
   - per-execution transient state (`executionId`, status, steps, continuation)
 - `Data\AgentStep`
