@@ -36,7 +36,10 @@ class AnthropicResponseAdapter implements CanTranslateInferenceResponse
         $parsed = $this->parseAssistantMessage($data);
         return new InferenceResponse(
             finishReason: $data['stop_reason'] ?? '',
-            usage: $this->usageFormat->fromData($data),
+            usage: match ($this->hasUsageData($data)) {
+                true => $this->usageFormat->fromData($data),
+                false => null,
+            },
             responseData: $response,
             message: AssistantMessageAssembler::fromParts(
                 parts: $parsed->parts(),

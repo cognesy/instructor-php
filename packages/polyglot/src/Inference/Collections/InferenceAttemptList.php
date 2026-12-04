@@ -53,13 +53,14 @@ class InferenceAttemptList
     }
 
     public function usage(): InferenceUsage {
-        return array_reduce(
-            $this->attempts->all(),
-            fn (InferenceUsage $carry, InferenceAttempt $attempt) => $attempt->isFinalized()
-                ? $carry->withAccumulated($attempt->usage())
-                : $carry,
-            InferenceUsage::none()
-        );
+        $usage = null;
+        foreach ($this->attempts->all() as $attempt) {
+            if (!$attempt->isFinalized()) {
+                continue;
+            }
+            $usage = $usage?->withAccumulated($attempt->usage()) ?? $attempt->usage()->with();
+        }
+        return $usage ?? InferenceUsage::none();
     }
 
     // MUTATORS //////////////////////////////////////////////

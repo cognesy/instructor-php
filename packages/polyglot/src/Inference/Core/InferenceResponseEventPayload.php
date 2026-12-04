@@ -47,7 +47,7 @@ final class InferenceResponseEventPayload
             'reasoningContentLength' => strlen($response->message()->reasoningContent()),
             'hasToolCalls' => $response->message()->hasToolCalls(),
             'toolCallCount' => $response->message()->toolCalls()->count(),
-            'usage' => $response->usage()->toArray(),
+            'usage' => array_intersect_key($response->usage()->toArray(), array_flip(['input', 'output', 'cacheWrite', 'cacheRead', 'reasoning'])),
             'isPartial' => $response->isPartial(),
         ];
 

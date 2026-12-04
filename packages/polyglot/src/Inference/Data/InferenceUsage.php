@@ -14,6 +14,7 @@ class InferenceUsage
         public int $cacheWriteTokens = 0,
         public int $cacheReadTokens = 0,
         public int $reasoningTokens = 0,
+        private readonly ?UsageObservation $observation = null,
     ) {
         $this->trackObjectCreation();
     }
@@ -31,10 +32,15 @@ class InferenceUsage
             cacheWriteTokens: (int) ($value['cacheWrite'] ?? 0),
             cacheReadTokens: (int) ($value['cacheRead'] ?? 0),
             reasoningTokens: (int) ($value['reasoning'] ?? 0),
+            observation: isset($value['reported']) ? new UsageObservation($value['reported']) : null,
         );
     }
 
     // ACCESSORS /////////////////////////////////////////////////////////
+
+    public function observation(): UsageObservation {
+        return $this->observation?->matching($this) ?? new UsageObservation([]);
+    }
 
     /**
      * Token counts keyed for lifecycle event payloads (inputTokens, outputTokens,
@@ -85,6 +91,7 @@ class InferenceUsage
             cacheWriteTokens: $this->cacheWriteTokens + $usage->cacheWriteTokens,
             cacheReadTokens: $this->cacheReadTokens + $usage->cacheReadTokens,
             reasoningTokens: $this->reasoningTokens + $usage->reasoningTokens,
+            observation: $this->observation()->plus($usage->observation()),
         );
     }
 
@@ -101,6 +108,7 @@ class InferenceUsage
             cacheWriteTokens: $cacheWriteTokens ?? $this->cacheWriteTokens,
             cacheReadTokens: $cacheReadTokens ?? $this->cacheReadTokens,
             reasoningTokens: $reasoningTokens ?? $this->reasoningTokens,
+            observation: $this->observation(),
         );
     }
 
@@ -111,12 +119,16 @@ class InferenceUsage
     }
 
     public function toArray() : array {
-        return [
+        $data = [
             'input' => $this->inputTokens,
             'output' => $this->outputTokens,
             'cacheWrite' => $this->cacheWriteTokens,
             'cacheRead' => $this->cacheReadTokens,
             'reasoning' => $this->reasoningTokens,
         ];
+        if ($this->observation !== null) {
+            $data['reported'] = $this->observation()->toArray();
+        }
+        return $data;
     }
 }

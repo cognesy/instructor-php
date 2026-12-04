@@ -80,6 +80,9 @@ class InferenceExecution
         if ($current === null) {
             return $attemptsUsage;
         }
+        if ($this->attempts->isEmpty()) {
+            return $current->usage()->with();
+        }
         // Check if current attempt is already counted in attempts list
         $lastAttempt = $this->attempts->last();
         $isInAttempts = $lastAttempt !== null

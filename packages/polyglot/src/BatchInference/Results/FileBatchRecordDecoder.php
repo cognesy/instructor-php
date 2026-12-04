@@ -15,6 +15,7 @@ use Cognesy\Polyglot\Inference\Drivers\OpenAI\OpenAIUsageFormat;
 use Cognesy\Polyglot\Inference\Drivers\OpenResponses\OpenResponsesResponseAdapter;
 use Cognesy\Polyglot\Inference\Drivers\OpenResponses\OpenResponsesUsageFormat;
 use Cognesy\Polyglot\Inference\Drivers\Groq\GroqUsageFormat;
+use Cognesy\Polyglot\Inference\Drivers\Groq\GroqResponseAdapter;
 use Cognesy\Polyglot\Inference\Drivers\Qwen\QwenResponseAdapter;
 use Cognesy\Utils\Result\Result;
 use RuntimeException;
@@ -28,7 +29,7 @@ final readonly class FileBatchRecordDecoder
         $this->responses = match ($codec) {
             'openai-chat' => new OpenAIResponseAdapter(new OpenAIUsageFormat()),
             'openai-responses' => new OpenResponsesResponseAdapter(new OpenResponsesUsageFormat()),
-            'groq-chat' => new OpenAIResponseAdapter(new GroqUsageFormat()),
+            'groq-chat' => new GroqResponseAdapter(new GroqUsageFormat()),
             'together-chat' => new OpenAIResponseAdapter(new OpenAIUsageFormat()),
             'qwen-chat' => new QwenResponseAdapter(new OpenAIUsageFormat()),
             default => throw new RuntimeException('No inference response codec for this file batch endpoint.'),

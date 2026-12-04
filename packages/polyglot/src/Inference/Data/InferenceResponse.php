@@ -27,6 +27,7 @@ final readonly class InferenceResponse
 
     private Message $message;
     private InferenceUsage $usage;
+    private ?InferenceUsage $reportedUsage;
     private HttpResponse $responseData;
 
     private bool $isPartial;
@@ -53,6 +54,7 @@ final readonly class InferenceResponse
         $this->finishReason = $finishReason;
         $this->responseData = $responseData ?? HttpResponse::empty();
         $this->usage = $usage ?? new InferenceUsage();
+        $this->reportedUsage = $usage;
 
         $this->isPartial = $isPartial;
         $this->trackObjectCreation();
@@ -70,6 +72,11 @@ final readonly class InferenceResponse
 
     public function usage(): InferenceUsage {
         return $this->usage;
+    }
+
+    /** Presence of an observation, not a guarantee of complete provider counters. */
+    public function hasUsage(): bool {
+        return $this->reportedUsage !== null;
     }
 
     public function finishReason(): InferenceFinishReason {
@@ -117,7 +124,7 @@ final readonly class InferenceResponse
         return new self(
             message: $message ?? $this->message,
             finishReason: $finishReason ?? $this->finishReason,
-            usage: $usage ?? $this->usage,
+            usage: $usage ?? $this->reportedUsage,
             responseData: $responseData ?? $this->responseData,
             isPartial: $isPartial ?? $this->isPartial,
             id: $this->id,
@@ -150,7 +157,7 @@ final readonly class InferenceResponse
         return [
             'message' => $this->message->toArray(),
             'finishReason' => $this->finishReason,
-            'usage' => $this->usage->toArray(),
+            'usage' => $this->reportedUsage?->toArray(),
             'responseData' => $this->responseData->toArray(), // raw response data
             'isPartial' => $this->isPartial,
             //

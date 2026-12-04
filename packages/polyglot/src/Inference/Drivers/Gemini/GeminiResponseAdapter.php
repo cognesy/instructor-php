@@ -31,7 +31,10 @@ class GeminiResponseAdapter implements CanTranslateInferenceResponse
         $parsed = $this->parseAssistantMessage($data);
         return new InferenceResponse(
             finishReason: $data['candidates'][0]['finishReason'] ?? '',
-            usage: $this->usageFormat->fromData($data),
+            usage: match ($this->hasUsageData($data)) {
+                true => $this->usageFormat->fromData($data),
+                false => null,
+            },
             responseData: $response,
             message: AssistantMessageAssembler::fromParts(
                 parts: $parsed->parts(),

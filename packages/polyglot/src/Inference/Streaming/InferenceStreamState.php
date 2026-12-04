@@ -139,7 +139,7 @@ final class InferenceStreamState
     {
         return new InferenceResponse(
             finishReason: $this->finishReason,
-            usage: $this->usage->toUsage(),
+            usage: $this->usage->reportedUsage(),
             responseData: $this->responseData ?? HttpResponse::empty(),
             isPartial: $isPartial,
             message: $this->messageAssembler->message(),

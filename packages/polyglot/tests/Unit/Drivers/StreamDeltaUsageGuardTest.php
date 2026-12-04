@@ -12,6 +12,8 @@ use Cognesy\Polyglot\Inference\Drivers\OpenAICompatible\OpenAICompatibleReasonin
 use Cognesy\Polyglot\Inference\Drivers\OpenResponses\OpenResponsesResponseAdapter;
 use Cognesy\Polyglot\Inference\Drivers\OpenResponses\OpenResponsesUsageFormat;
 use Cognesy\Polyglot\Inference\Streaming\StreamingUsageState;
+use Cognesy\Polyglot\Inference\Streaming\InferenceStreamState;
+use Cognesy\Polyglot\Inference\Data\InferenceResponse;
 
 /**
  * Per-delta usage guard contract for every streaming response adapter.
@@ -135,6 +137,24 @@ it('passes usage: null for deltas that carry no usage payload', function (string
             "{$provider}: a delta with no usage payload must not allocate an InferenceUsage",
         );
     }
+})->with(array_keys(streamUsageGuardCases()));
+
+it('preserves stream usage presence through final response serialization', function (string $provider) {
+    $case = streamUsageGuardCases()[$provider];
+    $state = new InferenceStreamState();
+    foreach ($case['adapter']->fromStreamDeltas([$case['quiet']]) as $delta) {
+        $state->applyDelta($delta);
+    }
+    $before = InferenceResponse::fromArray($state->finalResponse()->toArray());
+    expect($before->hasUsage())->toBeFalse();
+
+    foreach ($case['adapter']->fromStreamDeltas($case['carrying']) as $delta) {
+        $state->applyDelta($delta);
+    }
+    $after = InferenceResponse::fromArray($state->finalResponse()->toArray());
+    expect($after->hasUsage())->toBeTrue()
+        ->and($after->usage()->inputTokens)->toBe($case['input'])
+        ->and($after->usage()->outputTokens)->toBe($case['output']);
 })->with(array_keys(streamUsageGuardCases()));
 
 it('still builds usage for the deltas that do carry it', function (string $provider) {

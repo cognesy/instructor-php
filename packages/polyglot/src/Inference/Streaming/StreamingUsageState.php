@@ -3,6 +3,7 @@
 namespace Cognesy\Polyglot\Inference\Streaming;
 
 use Cognesy\Polyglot\Inference\Data\InferenceUsage;
+use Cognesy\Polyglot\Inference\Data\UsageObservation;
 
 final class StreamingUsageState
 {
@@ -12,6 +13,8 @@ final class StreamingUsageState
     private int $cacheReadTokens = 0;
     private int $reasoningTokens = 0;
     private bool $isCumulative = false;
+    private bool $hasUsage = false;
+    private ?UsageObservation $observation = null;
 
     public function apply(?InferenceUsage $usage, bool $isCumulative): void
     {
@@ -19,6 +22,12 @@ final class StreamingUsageState
             return;
         }
 
+        $this->observation = match (true) {
+            !$this->hasUsage => $usage->observation(),
+            $isCumulative => $this->observation?->cumulative($usage->observation()),
+            default => $this->observation?->plus($usage->observation()),
+        };
+        $this->hasUsage = true;
         $this->isCumulative = $this->isCumulative || $isCumulative;
 
         if ($usage->total() === 0) {
@@ -39,7 +48,16 @@ final class StreamingUsageState
             cacheWriteTokens: $this->cacheWriteTokens,
             cacheReadTokens: $this->cacheReadTokens,
             reasoningTokens: $this->reasoningTokens,
+            observation: $this->observation,
         );
+    }
+
+    public function reportedUsage(): ?InferenceUsage
+    {
+        return match ($this->hasUsage) {
+            true => $this->toUsage(),
+            false => null,
+        };
     }
 
     public function inputTokens(): int

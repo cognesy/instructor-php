@@ -4,6 +4,7 @@ namespace Cognesy\Polyglot\Inference\Drivers\OpenResponses;
 
 use Cognesy\Polyglot\Inference\Contracts\CanMapUsage;
 use Cognesy\Polyglot\Inference\Data\InferenceUsage;
+use Cognesy\Polyglot\Inference\Data\UsageObservation;
 
 /**
  * Extracts usage information from OpenResponses API responses.
@@ -32,6 +33,12 @@ class OpenResponsesUsageFormat implements CanMapUsage
         $reasoningTokens = $completionDetails['reasoning_tokens'] ?? 0;
 
         return new InferenceUsage(
+            observation: UsageObservation::fromNullable([
+                'inputTokens' => $usage['prompt_tokens'] ?? $usage['input_tokens'] ?? null,
+                'outputTokens' => $usage['completion_tokens'] ?? $usage['output_tokens'] ?? null,
+                'cacheReadTokens' => $promptDetails['cached_tokens'] ?? null,
+                'reasoningTokens' => $completionDetails['reasoning_tokens'] ?? null,
+            ]),
             inputTokens: (int) $promptTokens,
             outputTokens: (int) $completionTokens,
             cacheWriteTokens: 0,

@@ -94,6 +94,10 @@ final class InferenceExecutionSession
         return $this->execution->id->toString();
     }
 
+    public function usageReport(): \Cognesy\Polyglot\Inference\Data\InferenceUsageReport {
+        return \Cognesy\Polyglot\Inference\Data\InferenceUsageReport::fromExecution($this->execution);
+    }
+
     public function stream(): InferenceStream {
         if (! $this->isStreamed()) {
             throw new InvalidArgumentException('Trying to read response stream for request with no streaming');

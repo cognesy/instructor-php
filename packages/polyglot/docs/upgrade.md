@@ -292,3 +292,20 @@ Update old streaming code like this:
 - replace partial-response iteration with `stream()->deltas()`
 - assemble final raw output with `final()`
 - move partial structured parsing to Instructor or your own delta accumulator
+## Unreleased: attempt usage snapshots
+
+`PendingInference::usageReport()` returns a bounded accounting snapshot without
+triggering inference. It exposes `startedAttempts`, `completedResponses`,
+`finalized` and an immutable `UsageObservation`. It retains no prompts, response
+bodies, errors or credentials. Existing `response()` still returns the final
+response, whose usage can exclude earlier retries or length-recovery attempts.
+
+The report sums explicitly observed counters across completed, non-partial
+responses. A missing counter or an attempt without a complete response makes that
+aggregate counter unknown. A failed response with final usage (for example a
+length stop) can contribute observed counters. SDK attempts are not a guarantee
+of complete provider billing or coverage of retries inside external transports.
+Read `observation->toArray()` for reported counters; absent keys are unknown.
+
+The attempt-list usage reducer now preserves observations from its first actual
+attempt instead of treating its initial zero accumulator as unreported usage.
