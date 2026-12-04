@@ -2,6 +2,7 @@
 
 namespace Cognesy\Auxiliary\Web\Config;
 
+use Cognesy\Auxiliary\Web\Data\ScrapeUsage;
 use InvalidArgumentException;
 
 final readonly class ScraperConfig
@@ -17,7 +18,12 @@ final readonly class ScraperConfig
         public string $defaultScraper = 'none',
         public array $scrapers = [],
         array $fallbackScrapers = [],
+        public int $cacheTtlSeconds = 0,
+        public ?ScrapeUsage $usage = null,
     ) {
+        if ($cacheTtlSeconds < 0) {
+            throw new InvalidArgumentException('cacheTtlSeconds cannot be negative');
+        }
         if (!array_is_list($fallbackScrapers)) {
             throw new InvalidArgumentException('fallbackScrapers must be an ordered list');
         }
@@ -31,7 +37,7 @@ final readonly class ScraperConfig
         $this->fallbackScrapers = $validated;
     }
 
-    public static function fromArray(array $data): self {
+    public static function fromArray(array $data, ?ScrapeUsage $usage = null): self {
         $defaultScraper = $data['defaultScraper'] ?? 'none';
         if (!is_string($defaultScraper) || $defaultScraper === '') {
             throw new InvalidArgumentException('Invalid defaultScraper value in ScraperConfig');
@@ -45,6 +51,11 @@ final readonly class ScraperConfig
         $fallbackScrapers = $data['fallbackScrapers'] ?? [];
         if (!is_array($fallbackScrapers)) {
             throw new InvalidArgumentException('Invalid fallbackScrapers value in ScraperConfig');
+        }
+
+        $cacheTtlSeconds = $data['cacheTtlSeconds'] ?? 0;
+        if (!is_int($cacheTtlSeconds)) {
+            throw new InvalidArgumentException('cacheTtlSeconds must be an integer');
         }
 
         $normalized = [];
@@ -67,6 +78,8 @@ final readonly class ScraperConfig
             defaultScraper: $defaultScraper,
             scrapers: $normalized,
             fallbackScrapers: $fallbackScrapers,
+            cacheTtlSeconds: $cacheTtlSeconds,
+            usage: $usage,
         );
     }
 
