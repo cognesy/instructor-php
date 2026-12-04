@@ -15,7 +15,7 @@ foreach ($stream->partials() as $partial) {
     // $partial is a Person object with fields populated so far
     updateUI($partial);
 }
-// @doctest id="5c4b"
+// @doctest id="4c59"
 ```
 
 Instructor is smart about updates. It calculates and compares hashes of the previous and newly deserialized version of the model, so your callback only fires when a property actually changes -- not on every token received.
@@ -32,7 +32,7 @@ $person = (new StructuredOutput)
     ->withStreaming()
     ->with(messages: $text)
     ->get();
-// @doctest id="7c24"
+// @doctest id="9a08"
 ```
 
 ## StructuredOutputStream Methods
@@ -79,7 +79,7 @@ foreach ($stream->partials() as $update) {
 // Final validated object
 $person = $stream->finalValue();
 $db->savePerson($person);
-// @doctest id="2851"
+// @doctest id="28f1"
 ```
 
 ## Example: Streaming Sequence Items
@@ -102,7 +102,7 @@ foreach ($stream->sequence() as $person) {
 
 $people = $stream->finalValue();
 $db->savePeople($people->toArray());
-// @doctest id="c1b9"
+// @doctest id="47ad"
 ```
 
 ## Streaming with Output Formats

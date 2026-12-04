@@ -33,7 +33,7 @@ $provider = LLMProvider::fromArray([
 
 // Default (OpenAI with gpt-6-luna)
 $provider = LLMProvider::new();
-// @doctest id="510f"
+// @doctest id="27bb"
 ```
 
 ### Customizing a Provider
@@ -51,7 +51,7 @@ $provider = $provider->withLLMConfig($newConfig);
 
 // Inject an explicit driver (bypasses the driver factory)
 $provider = $provider->withDriver($customDriver);
-// @doctest id="1c69"
+// @doctest id="0d70"
 ```
 
 When an explicit driver is set, the runtime uses it directly instead of building one from the config. This is useful for testing or for providers that need custom initialization.
@@ -92,7 +92,7 @@ $provider = EmbeddingsProvider::fromArray([
     'endpoint' => '/embeddings',
     'model' => 'text-embedding-3-small',
 ]);
-// @doctest id="9424"
+// @doctest id="c37c"
 ```
 
 Unlike `LLMProvider`, `EmbeddingsProvider` does not have a `using(...)` shortcut for presets. Use `Embeddings::using(...)` or construct the config explicitly.
@@ -103,7 +103,7 @@ Unlike `LLMProvider`, `EmbeddingsProvider` does not have a `using(...)` shortcut
 $provider = EmbeddingsProvider::fromArray([...])
     ->withConfigOverrides(['model' => 'text-embedding-3-large'])
     ->withDriver($customDriver);
-// @doctest id="5d7c"
+// @doctest id="bc80"
 ```
 
 Output dimensions are request options, not provider configuration. Set them on
@@ -175,7 +175,7 @@ $registry = InferenceDriverRegistry::default()
     ->withDriver('my-provider', MyCustomDriver::class);
 
 $runtime = InferenceRuntime::fromConfig($config, drivers: $registry);
-// @doctest id="a712"
+// @doctest id="84ba"
 ```
 
 A custom driver can be registered as a class name (must accept `LLMConfig`, `CanSendHttpRequests`, and `CanHandleEvents` in its constructor) or as a callable factory:
@@ -184,14 +184,14 @@ A custom driver can be registered as a class name (must accept `LLMConfig`, `Can
 $registry = $registry->withDriver('my-provider', function ($config, $httpClient, $events) {
     return new MyCustomDriver($config, $httpClient, $events);
 });
-// @doctest id="f09d"
+// @doctest id="1c8f"
 ```
 
 You can also remove drivers from the registry:
 
 ```php
 $registry = $registry->withoutDriver('openai-compatible');
-// @doctest id="e4ae"
+// @doctest id="a6aa"
 ```
 
 ### Embeddings Driver Registry
@@ -207,7 +207,7 @@ $registry = EmbeddingsDriverRegistry::default()
     ->withDriver('my-provider', MyEmbeddingsDriver::class);
 
 $runtime = EmbeddingsRuntime::fromConfig($config, drivers: $registry);
-// @doctest id="22f2"
+// @doctest id="ed1a"
 ```
 
 Or with a factory callable:
@@ -216,7 +216,7 @@ Or with a factory callable:
 $registry = $registry->withDriver('my-provider', function ($config, $httpClient, $events) {
     return new MyEmbeddingsDriver($config, $httpClient, $events);
 });
-// @doctest id="9930"
+// @doctest id="713b"
 ```
 
 `InferenceDriverRegistry`, `EmbeddingsDriverRegistry`, and
@@ -275,5 +275,5 @@ The driver contract `CanProcessInferenceRequest` also includes a `capabilities()
 ```php
 $driver->capabilities()->supportsStreaming;
 $driver->capabilities('deepseek-v4-pro')->supportsToolCalling();
-// @doctest id="4f7f"
+// @doctest id="42c6"
 ```
