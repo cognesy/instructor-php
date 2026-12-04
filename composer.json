@@ -82,6 +82,7 @@
         "qa:docs-sites:test": [
             "bash ./scripts/docs/tests/verify-release-parity-test.sh",
             "bash ./scripts/docs/tests/verify-live-provenance-test.sh",
+            "bash ./scripts/docs/tests/wait-for-pages-artifact-test.sh",
             "bash ./scripts/docs/tests/publish-mintlify-branch-test.sh"
         ],
         "qa:self-knowledge-docs": "@php packages/agents/scripts/sync-self-knowledge-docs.php --check",

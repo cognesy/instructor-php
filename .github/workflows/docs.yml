@@ -17,6 +17,11 @@ jobs:
   build:
     name: Documentation build
     runs-on: ubuntu-latest
+    env:
+      PAGES_ARTIFACT_NAME: github-pages-${{ github.run_attempt }}
+    outputs:
+      pages-artifact-name: ${{ env.PAGES_ARTIFACT_NAME }}
+      pages-artifact-id: ${{ steps.pages-artifact.outputs.artifact_id }}
     steps:
       - uses: actions/checkout@v7
 
@@ -54,11 +59,11 @@ jobs:
           retention-days: 7
 
       - name: Upload GitHub Pages artifact
-        uses: actions/upload-artifact@v7
+        id: pages-artifact
+        uses: actions/upload-pages-artifact@v5
         with:
-          name: docs-pages-${{ github.sha }}
+          name: ${{ env.PAGES_ARTIFACT_NAME }}
           path: builds/docs-site
-          if-no-files-found: error
           retention-days: 7
 
   publish-mintlify:
@@ -106,6 +111,7 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     permissions:
+      actions: read
       contents: read
       pages: write
       id-token: write
@@ -127,27 +133,25 @@ jobs:
             echo "::warning::Pages deploy skipped - origin/main advanced past ${GITHUB_SHA}. The newer commit's run owns this deploy."
           fi
 
-      - name: Download validated Pages artifact
-        if: steps.freshness.outputs.current == 'true'
-        uses: actions/download-artifact@v8
-        with:
-          name: docs-pages-${{ github.sha }}
-          path: .artifacts/pages
-
       - name: Configure GitHub Pages
         if: steps.freshness.outputs.current == 'true'
         uses: actions/configure-pages@v6
 
-      - name: Upload GitHub Pages deployment artifact
+      - name: Wait for the Pages artifact to become visible
         if: steps.freshness.outputs.current == 'true'
-        uses: actions/upload-pages-artifact@v5
-        with:
-          path: .artifacts/pages
+        timeout-minutes: 2
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PAGES_ARTIFACT_NAME: ${{ needs.build.outputs.pages-artifact-name }}
+          PAGES_ARTIFACT_ID: ${{ needs.build.outputs.pages-artifact-id }}
+        run: bash scripts/docs/wait-for-pages-artifact.sh "$PAGES_ARTIFACT_NAME" "$PAGES_ARTIFACT_ID"
 
       - name: Deploy GitHub Pages
         id: deployment
         if: steps.freshness.outputs.current == 'true'
         uses: actions/deploy-pages@v5
+        with:
+          artifact_name: ${{ needs.build.outputs.pages-artifact-name }}
 
   verify-production:
     # Only meaningful when this run actually published. A superseded run publishes
