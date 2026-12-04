@@ -12,6 +12,7 @@ use Cognesy\Auxiliary\Web\Scrapers\FirecrawlDriver;
 use Cognesy\Auxiliary\Web\Scrapers\JinaReaderDriver;
 use Cognesy\Auxiliary\Web\Scrapers\ScrapFlyDriver;
 use Cognesy\Auxiliary\Web\Scrapers\ScrapingBeeDriver;
+use Cognesy\Auxiliary\Web\Scrapers\UnmeteredScraper;
 use Exception;
 
 class Scraper
@@ -27,21 +28,25 @@ class Scraper
         if ($config->cacheTtlSeconds === 0) {
             return $driver;
         }
-        return new CachedScraper($driver, $config->cacheTtlSeconds);
+        return new CachedScraper($driver, $config->cacheTtlSeconds, usage: $config->usage);
     }
 
     private static function makeDriver(string $scraper, ScraperConfig $config): CanGetUrlContent {
         $baseUrl = $config->baseUriFor($scraper);
         $apiKey = $config->apiKeyFor($scraper);
 
-        return match($scraper) {
+        $driver = match($scraper) {
             'none' => new BasicReader(),
             'browsershot' => new BrowsershotDriver(),
-            'firecrawl' => new FirecrawlDriver($baseUrl, $apiKey),
-            'jinareader' => new JinaReaderDriver($baseUrl, $apiKey),
-            'scrapfly' => new ScrapFlyDriver($baseUrl, $apiKey),
-            'scrapingbee' => new ScrapingBeeDriver($baseUrl, $apiKey),
+            'firecrawl' => new FirecrawlDriver($baseUrl, $apiKey, usage: $config->usage),
+            'jinareader' => new JinaReaderDriver($baseUrl, $apiKey, usage: $config->usage),
+            'scrapfly' => new ScrapFlyDriver($baseUrl, $apiKey, usage: $config->usage),
+            'scrapingbee' => new ScrapingBeeDriver($baseUrl, $apiKey, usage: $config->usage),
             default => throw new Exception("Unknown scraper requested: $scraper"),
         };
+        if ($config->usage !== null && ($driver instanceof BasicReader || $driver instanceof BrowsershotDriver)) {
+            return new UnmeteredScraper($driver, $scraper, $config->usage);
+        }
+        return $driver;
     }
 }

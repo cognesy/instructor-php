@@ -2,6 +2,7 @@
 
 namespace Cognesy\Auxiliary\Web\Config;
 
+use Cognesy\Auxiliary\Web\Data\ScrapeUsage;
 use InvalidArgumentException;
 
 final readonly class ScraperConfig
@@ -18,6 +19,7 @@ final readonly class ScraperConfig
         public array $scrapers = [],
         array $fallbackScrapers = [],
         public int $cacheTtlSeconds = 0,
+        public ?ScrapeUsage $usage = null,
     ) {
         if ($cacheTtlSeconds < 0) {
             throw new InvalidArgumentException('cacheTtlSeconds cannot be negative');
@@ -35,7 +37,7 @@ final readonly class ScraperConfig
         $this->fallbackScrapers = $validated;
     }
 
-    public static function fromArray(array $data): self {
+    public static function fromArray(array $data, ?ScrapeUsage $usage = null): self {
         $defaultScraper = $data['defaultScraper'] ?? 'none';
         if (!is_string($defaultScraper) || $defaultScraper === '') {
             throw new InvalidArgumentException('Invalid defaultScraper value in ScraperConfig');
@@ -77,6 +79,7 @@ final readonly class ScraperConfig
             scrapers: $normalized,
             fallbackScrapers: $fallbackScrapers,
             cacheTtlSeconds: $cacheTtlSeconds,
+            usage: $usage,
         );
     }
 

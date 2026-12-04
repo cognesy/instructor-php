@@ -3,6 +3,7 @@
 namespace Cognesy\Auxiliary\Web\Scrapers;
 
 use Cognesy\Auxiliary\Web\Contracts\CanGetUrlContent;
+use Cognesy\Auxiliary\Web\Data\ScrapeUsage;
 use Cognesy\Utils\Time\ClockInterface;
 use Cognesy\Utils\Time\SystemClock;
 use DateInterval;
@@ -11,7 +12,7 @@ use InvalidArgumentException;
 
 final class CachedScraper implements CanGetUrlContent
 {
-    private const MAX_ENTRIES = 128;
+    private const int MAX_ENTRIES = 128;
 
     /** @var array<string, array{content: string, expiresAt: DateTimeImmutable}> */
     private array $entries = [];
@@ -21,6 +22,7 @@ final class CachedScraper implements CanGetUrlContent
         private readonly CanGetUrlContent $scraper,
         int $ttlSeconds,
         private readonly ClockInterface $clock = new SystemClock(),
+        private readonly ?ScrapeUsage $usage = null,
     ) {
         if ($ttlSeconds <= 0) {
             throw new InvalidArgumentException('Scrape cache TTL must be positive');
@@ -37,6 +39,7 @@ final class CachedScraper implements CanGetUrlContent
 
         $entry = $this->entries[$key] ?? null;
         if ($entry !== null && $entry['expiresAt'] > $this->clock->now()) {
+            $this->usage?->recordCacheHit();
             return $entry['content'];
         }
         unset($this->entries[$key]);
