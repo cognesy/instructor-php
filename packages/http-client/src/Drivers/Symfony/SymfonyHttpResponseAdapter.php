@@ -75,10 +75,7 @@ class SymfonyHttpResponseAdapter implements CanAdaptHttpResponse
         $outcome = 'abandoned';
         $error = null;
         try {
-            foreach ($this->client->stream($this->response, $this->connectTimeout) as $chunk) {
-                if ($chunk->isTimeout()) {
-                    continue;
-                }
+            foreach ($this->client->stream($this->response) as $chunk) {
                 $chunk = $chunk->getContent();
                 $bytes += strlen($chunk);
                 $chunkCount++;
@@ -93,6 +90,9 @@ class SymfonyHttpResponseAdapter implements CanAdaptHttpResponse
             $outcome = 'failed';
             throw $error;
         } finally {
+            if ($outcome !== 'completed') {
+                $this->response->cancel();
+            }
             $payload = [
                 'requestId' => $this->requestId,
                 'outcome' => $outcome,

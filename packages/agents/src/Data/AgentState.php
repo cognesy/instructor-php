@@ -161,6 +161,10 @@ final readonly class AgentState
         return $this->with(execution: $this->ensureExecution()->withStopSignal($signal));
     }
 
+    public function withCurrentStepStarted(): self {
+        return $this->with(execution: $this->ensureExecution()->withCurrentStepStarted());
+    }
+
     public function withCurrentStep(AgentStep $step): self {
         $execution = $this->ensureExecution();
         $context = match (true) {
@@ -188,7 +192,10 @@ final readonly class AgentState
     }
 
     public function withUserMessage(string|Stringable|Message $message): self {
-        $userMessage = Messages::fromAny(Message::asUser($message instanceof Stringable && !$message instanceof Message ? (string) $message : $message));
+        $userMessage = Messages::fromAny(Message::asUser(match (true) {
+            $message instanceof Stringable => (string) $message,
+            default => $message,
+        }));
         return $this->with(context: $this->context->withAppendedMessages($userMessage));
     }
 
@@ -372,7 +379,7 @@ final readonly class AgentState
 
     public function stopSignal(): ?StopSignal {
         $fromStep = $this->lastStepExecution()?->continuation()->stopSignal();
-        $fromExecution = $this->executionContinuation()?->stopSignal();
+        $fromExecution = $this->executionContinuation()->stopSignal();
 
         return $this->higherPriorityStopSignal($fromStep, $fromExecution);
     }
@@ -401,7 +408,7 @@ final readonly class AgentState
         return $this->execution?->shouldStop() ?? true;
     }
 
-    public function executionContinuation(): ?ExecutionContinuation {
+    public function executionContinuation(): ExecutionContinuation {
         return $this->ensureExecution()->continuation();
     }
 
@@ -438,7 +445,7 @@ final readonly class AgentState
             'hasExecution' => $this->execution !== null,
             'executionId' => $this->execution?->executionId()->toString(),
             'steps' => $this->stepCount(),
-            'continuation' => $this->executionContinuation()?->explain() ?? '-',
+            'continuation' => $this->executionContinuation()->explain(),
             'hasErrors' => $this->hasErrors() ?? false,
             'errors' => $this->errors(),
             'usage' => $this->usage()->toArray(),
@@ -451,8 +458,8 @@ final readonly class AgentState
         return [
             'agentId' => $this->agentId->value,
             'parentAgentId' => $this->parentAgentId?->value,
-            'createdAt' => $this->createdAt->format(DateTimeImmutable::ATOM),
-            'updatedAt' => $this->updatedAt->format(DateTimeImmutable::ATOM),
+            'createdAt' => $this->createdAt->format('Y-m-d\TH:i:s.uP'),
+            'updatedAt' => $this->updatedAt->format('Y-m-d\TH:i:s.uP'),
             'context' => $this->context->toArray(),
             'llmConfig' => $this->llmConfig?->toArray(),
             'executionCount' => $this->executionCount,

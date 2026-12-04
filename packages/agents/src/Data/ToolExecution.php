@@ -9,7 +9,8 @@ use Cognesy\Utils\Result\Failure;
 use Cognesy\Utils\Result\Result;
 use Cognesy\Utils\Result\Success;
 use DateTimeImmutable;
-use DateTimeInterface;
+use InvalidArgumentException;
+use RuntimeException;
 use Throwable;
 
 final readonly class ToolExecution
@@ -126,10 +127,11 @@ final readonly class ToolExecution
                 'name' => $this->toolCall->name(),
                 'arguments' => $this->toolCall->args(),
             ],
-            'result' => $this->result->isSuccess() ? json_encode($this->value()) : null,
+            'result' => $this->result->isSuccess() ? json_encode($this->value(), JSON_THROW_ON_ERROR) : null,
+            'resultEncoding' => 'json',
             'error' => $failure?->exception()->getMessage(),
-            'startedAt' => $this->startedAt->format(DateTimeInterface::ATOM),
-            'completedAt' => $this->completedAt->format(DateTimeInterface::ATOM),
+            'startedAt' => $this->startedAt->format('Y-m-d\TH:i:s.uP'),
+            'completedAt' => $this->completedAt->format('Y-m-d\TH:i:s.uP'),
         ];
     }
 
@@ -151,9 +153,24 @@ final readonly class ToolExecution
                 error: $data['error'],
                 toolCall: ToolCall::fromArray($data['tool_call'] ?? []),
             ),
-            array_key_exists('result', $data) => Result::from($data['result']),
+            array_key_exists('result', $data) => Result::from(self::resultValue($data)),
             default => Result::success(null),
         };
+    }
+
+    private static function resultValue(array $data): mixed {
+        return match ($data['resultEncoding'] ?? null) {
+            null => $data['result'],
+            'json' => self::decodeResult($data['result']),
+            default => throw new InvalidArgumentException('Unsupported tool result encoding'),
+        };
+    }
+
+    private static function decodeResult(mixed $value): mixed {
+        if (!is_string($value)) {
+            throw new InvalidArgumentException('JSON tool result must be a string');
+        }
+        return json_decode($value, true, flags: JSON_THROW_ON_ERROR);
     }
 
     private static function hasNonEmptyErrorKey(array $data): bool {
@@ -166,6 +183,7 @@ final readonly class ToolExecution
         return match (true) {
             $error instanceof Failure => $error,
             $error instanceof Throwable => Result::failure($error),
+            is_string($error) => Result::failure(new RuntimeException($error)),
             default => Result::failure(new ToolExecutionException('Unknown error', $toolCall)),
         };
     }

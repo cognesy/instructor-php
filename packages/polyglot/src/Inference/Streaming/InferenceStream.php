@@ -6,7 +6,9 @@ use ArrayIterator;
 use Closure;
 use Cognesy\Events\Support\ListenerGate;
 use Cognesy\Polyglot\Inference\Contracts\CanProcessInferenceRequest;
+use Cognesy\Polyglot\Inference\Contracts\CanSignalInferenceCancellation;
 use Cognesy\Polyglot\Inference\Core\InferenceResponseEventPayload;
+use Cognesy\Polyglot\Inference\Data\AssistantMessageChunkType;
 use Cognesy\Polyglot\Inference\Data\InferenceExecution;
 use Cognesy\Polyglot\Inference\Data\PartialInferenceDelta;
 use Cognesy\Polyglot\Inference\Data\InferenceResponse;
@@ -14,6 +16,8 @@ use Cognesy\Polyglot\Inference\Data\InferenceUsage;
 use Cognesy\Polyglot\Inference\Events\PartialInferenceDeltaCreated;
 use Cognesy\Polyglot\Inference\Events\InferenceResponseCreated;
 use Cognesy\Polyglot\Inference\Events\StreamFirstChunkReceived;
+use Cognesy\Polyglot\Inference\Exceptions\InferenceCancelledException;
+use EmptyIterator;
 use DateTimeImmutable;
 use Generator;
 use Iterator;
@@ -37,6 +41,7 @@ class InferenceStream
     /** @var Iterator<int, PartialInferenceDelta> */
     private Iterator $deltaStream;
     private bool $deltaStreamInitialized = false;
+    private bool $currentDeltaApplied = false;
     private InferenceStreamState $state;
     private VisibilityTracker $visibility;
     private ?PartialInferenceDelta $lastDelta = null;
@@ -82,6 +87,7 @@ class InferenceStream
         ?Closure                   $decorateFinalResponse = null,
         ?Closure                   $onFinalizedExecution = null,
         ?Closure                   $onStreamFailed = null,
+        private readonly ?CanSignalInferenceCancellation $cancellation = null,
     ) {
         $this->execution = $execution;
         $this->driver = $driver;
@@ -220,25 +226,32 @@ class InferenceStream
             // try, which meant the most likely streaming failure of all was the one failure
             // onStreamFailed never saw: no InferenceAttemptFailed, no InferenceCompleted, no
             // terminal error recorded, while a failure one delta later reported all three.
+            $this->throwIfCancelled();
             $this->initializeDeltaStream();
 
-            while ($this->deltaStream->valid()) {
+            while (true) {
+                // Advance lazily: next() blocks on the network for the following chunk, so
+                // advancing before publishing would hold every delta back by one provider
+                // event. The flag survives an abandoned consumer, so a later drain resumes
+                // after the delta already applied instead of replaying it.
+                if ($this->currentDeltaApplied) {
+                    $this->throwIfCancelled();
+                    $this->deltaStream->next();
+                    $this->currentDeltaApplied = false;
+                }
+                if (!$this->deltaStream->valid()) {
+                    break;
+                }
+
                 $delta = $this->deltaStream->current();
                 assert($delta instanceof PartialInferenceDelta);
 
                 $visibleDelta = $this->advanceState($delta);
-                $this->deltaStream->next();
-                if ($visibleDelta === null) {
-                    continue;
+                $this->currentDeltaApplied = true;
+                if ($visibleDelta !== null) {
+                    $this->publishVisibleDelta($visibleDelta);
+                    yield $visibleDelta;
                 }
-
-                if (!$this->firstChunkReceived) {
-                    $this->dispatchFirstChunkReceived($visibleDelta);
-                    $this->firstChunkReceived = true;
-                }
-
-                $this->notifyOnDelta($visibleDelta);
-                yield $visibleDelta;
             }
         } catch (\Throwable $error) {
             if ($this->onStreamFailed !== null) {
@@ -249,6 +262,28 @@ class InferenceStream
         }
 
         $this->finalizeDeltaStream();
+    }
+
+    private function publishVisibleDelta(PartialInferenceDelta $visibleDelta): void {
+        if (!$this->firstChunkReceived) {
+            $this->dispatchFirstChunkReceived($visibleDelta);
+            $this->firstChunkReceived = true;
+        }
+
+        $this->notifyOnDelta($visibleDelta);
+    }
+
+    /**
+     * Releases the driver's delta generator (and with it the HTTP stream, whose generator
+     * cleans up its transfer on destruction) before throwing.
+     */
+    private function throwIfCancelled(): void {
+        if ($this->cancellation === null || !$this->cancellation->isCancellationRequested()) {
+            return;
+        }
+
+        $this->deltaStream = new EmptyIterator();
+        throw new InferenceCancelledException($this->cancellation->reason());
     }
 
     private function initializeDeltaStream(): void {
@@ -282,12 +317,36 @@ class InferenceStream
             $this->events->dispatch(new PartialInferenceDeltaCreated([
                 'executionId' => $this->executionIdString ??= $this->execution->id->toString(),
                 'contentDelta' => $delta->messageChunks->textDelta(),
+                'toolCallDeltas' => $this->toolCallDeltas($delta),
             ]));
         }
 
         if ($this->onDelta !== null) {
             ($this->onDelta)($delta);
         }
+    }
+
+    /**
+     * Tool-call argument fragments in this delta, so listeners can stream TOOL_CALL_ARGS
+     * without parsing provider payloads. `id` and `name` are present on the first fragment
+     * of a call and may be empty on later ones; `index` groups fragments of one call.
+     *
+     * @return list<array{index: string, id: string, name: string, argumentsDelta: string}>
+     */
+    private function toolCallDeltas(PartialInferenceDelta $delta): array {
+        $out = [];
+        foreach ($delta->messageChunks->all() as $chunk) {
+            if ($chunk->type !== AssistantMessageChunkType::ToolCallDelta) {
+                continue;
+            }
+            $out[] = [
+                'index' => $chunk->index,
+                'id' => (string) $chunk->toolCallId,
+                'name' => $chunk->toolCallName,
+                'argumentsDelta' => $chunk->toolCallArguments,
+            ];
+        }
+        return $out;
     }
 
     private function finalizeDeltaStream(): void {

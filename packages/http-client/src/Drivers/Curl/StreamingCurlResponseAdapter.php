@@ -112,7 +112,9 @@ final class StreamingCurlResponseAdapter implements CanAdaptHttpResponse
                 $this->assertMultiExecSucceeded($status);
                 $this->throwIfTransferFailed();
 
-                if ($active > 0) {
+                // Yield what curl_multi_exec just queued before blocking in select; selecting
+                // first held already-received bytes until the next packet or the 100 ms timeout.
+                if ($active > 0 && $this->queue->isEmpty()) {
                     curl_multi_select($this->multi, 0.1);
                 }
             }

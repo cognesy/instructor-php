@@ -93,8 +93,8 @@ final readonly class StepExecution
             'id' => $this->id->value,
             'step' => $this->step->toArray(),
             'continuation' => $this->continuation->toArray(),
-            'startedAt' => $this->startedAt->format(DateTimeImmutable::ATOM),
-            'completedAt' => $this->completedAt->format(DateTimeImmutable::ATOM),
+            'startedAt' => $this->startedAt->format('Y-m-d\TH:i:s.uP'),
+            'completedAt' => $this->completedAt->format('Y-m-d\TH:i:s.uP'),
             'duration' => $this->duration(),
         ];
     }

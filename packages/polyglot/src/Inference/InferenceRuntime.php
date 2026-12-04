@@ -13,6 +13,7 @@ use Cognesy\Polyglot\Inference\Contracts\CanCreateInference;
 use Cognesy\Polyglot\Inference\Contracts\CanProcessInferenceRequest;
 use Cognesy\Polyglot\Inference\Contracts\CanProvideInferenceDrivers;
 use Cognesy\Polyglot\Inference\Contracts\CanResolveLLMConfig;
+use Cognesy\Polyglot\Inference\Contracts\CanSignalInferenceCancellation;
 use Cognesy\Polyglot\Inference\Contracts\HasExplicitInferenceDriver;
 use Cognesy\Polyglot\Inference\Core\InferenceRequestPreflight;
 use Cognesy\Polyglot\Inference\Creation\InferenceDriverRegistry;
@@ -22,6 +23,7 @@ use Cognesy\Polyglot\Inference\Drivers\BaseInferenceRequestDriver;
 use Cognesy\Polyglot\Inference\Events\InferenceDriverBuilt;
 use Cognesy\Polyglot\Inference\Models\ModelCatalog;
 use Cognesy\Polyglot\Support\Redaction\SensitiveDataRedactor;
+use Cognesy\Polyglot\Support\Retry\CanDelayRetries;
 use InvalidArgumentException;
 use Override;
 
@@ -29,6 +31,8 @@ final class InferenceRuntime implements CanCreateInference
 {
     private readonly ?ModelCatalog $models;
     private readonly InferenceRequestPreflight $preflight;
+    private ?CanSignalInferenceCancellation $cancellation = null;
+    private ?CanDelayRetries $retryDelay = null;
 
     public function __construct(
         private readonly CanProcessInferenceRequest $driver,
@@ -58,7 +62,26 @@ final class InferenceRuntime implements CanCreateInference
             execution: InferenceExecution::fromRequest($request),
             driver: $this->driver,
             eventDispatcher: $this->events,
+            cancellation: $this->cancellation,
+            retryDelay: $this->retryDelay,
         );
+    }
+
+    /**
+     * Returns a runtime whose inferences observe the given cancellation token: checked before a
+     * request is sent and between streamed deltas.
+     */
+    public function withCancellation(CanSignalInferenceCancellation $cancellation): self {
+        $copy = clone $this;
+        $copy->cancellation = $cancellation;
+        return $copy;
+    }
+
+    /** Selects how retry backoff waits; the default uses synchronous sleep. */
+    public function withRetryDelay(CanDelayRetries $retryDelay): self {
+        $copy = clone $this;
+        $copy->retryDelay = $retryDelay;
+        return $copy;
     }
 
     public static function fromConfig(

@@ -11,9 +11,18 @@ use Cognesy\Http\Extras\Support\RetryPolicy;
 
 final class RetryMiddleware implements HttpMiddleware
 {
+    /** @var \Closure(int): void */
+    private readonly \Closure $delay;
+
+    /** @param (callable(int): void)|null $delay Receives milliseconds; may suspend or throw on cancellation. */
     public function __construct(
         private readonly RetryPolicy $policy = new RetryPolicy(),
-    ) {}
+        ?callable $delay = null,
+    ) {
+        $this->delay = \Closure::fromCallable($delay ?? static function (int $milliseconds): void {
+            usleep($milliseconds * 1000);
+        });
+    }
 
     #[\Override]
     public function handle(HttpRequest $request, CanHandleHttpRequest $next): HttpResponse {
@@ -52,6 +61,6 @@ final class RetryMiddleware implements HttpMiddleware
         if ($delayMs <= 0) {
             return;
         }
-        usleep($delayMs * 1000);
+        ($this->delay)($delayMs);
     }
 }

@@ -5,12 +5,15 @@ declare(strict_types=1);
 namespace Cognesy\Polyglot\Inference\Core;
 
 use Cognesy\Polyglot\Inference\Contracts\CanProcessInferenceRequest;
+use Cognesy\Polyglot\Inference\Contracts\CanSignalInferenceCancellation;
 use Cognesy\Polyglot\Inference\Data\InferenceExecution;
 use Cognesy\Polyglot\Inference\Data\InferenceRequest;
 use Cognesy\Polyglot\Inference\Data\InferenceResponse;
 use Cognesy\Polyglot\Inference\Data\InferenceUsage;
 use Cognesy\Polyglot\Inference\Enums\InferenceFailureAction;
+use Cognesy\Polyglot\Inference\Exceptions\InferenceCancelledException;
 use Cognesy\Polyglot\Inference\Streaming\InferenceStream;
+use Cognesy\Polyglot\Support\Retry\CanDelayRetries;
 use InvalidArgumentException;
 use Psr\EventDispatcher\EventDispatcherInterface;
 
@@ -72,13 +75,15 @@ final class InferenceExecutionSession
         private readonly CanProcessInferenceRequest $driver,
         private readonly EventDispatcherInterface $events,
         ?callable $monotonicNanoReader = null,
+        private readonly ?CanSignalInferenceCancellation $cancellation = null,
+        ?CanDelayRetries $retryDelay = null,
     ) {
         $this->emitter = new InferenceLifecycleEmitter(
             events: $events,
             executionCorrelation: $execution->request()->telemetryCorrelation(),
             monotonicNanoReader: $monotonicNanoReader,
         );
-        $this->retry = new InferenceRetryLoop($execution->request()->retryPolicy());
+        $this->retry = new InferenceRetryLoop($execution->request()->retryPolicy(), $retryDelay);
     }
 
     public function isStreamed(): bool {
@@ -114,6 +119,7 @@ final class InferenceExecutionSession
             decorateFinalResponse: null,
             onFinalizedExecution: $this->onStreamFinalized(...),
             onStreamFailed: $this->onStreamFailed(...),
+            cancellation: $this->cancellation,
         );
 
         return $this->cachedStream;
@@ -254,6 +260,10 @@ final class InferenceExecutionSession
     }
 
     private function makeResponse(InferenceRequest $request): InferenceResponse {
+        if ($this->cancellation?->isCancellationRequested() === true) {
+            throw new InferenceCancelledException($this->cancellation->reason());
+        }
+
         return match ($this->isStreamed()) {
             false => $this->driver->makeResponseFor($request),
             true => $this->finalizeCachedStreamForResponse(),
