@@ -6,13 +6,30 @@ use InvalidArgumentException;
 
 final readonly class ScraperConfig
 {
+    /** @var list<string> */
+    public array $fallbackScrapers;
+
     /**
      * @param array<string, array{baseUri?: string, apiKey?: string}> $scrapers
+     * @param array<array-key, mixed> $fallbackScrapers
      */
     public function __construct(
         public string $defaultScraper = 'none',
         public array $scrapers = [],
-    ) {}
+        array $fallbackScrapers = [],
+    ) {
+        if (!array_is_list($fallbackScrapers)) {
+            throw new InvalidArgumentException('fallbackScrapers must be an ordered list');
+        }
+        $validated = [];
+        foreach ($fallbackScrapers as $fallback) {
+            if (!is_string($fallback) || trim($fallback) === '' || $fallback === $defaultScraper || in_array($fallback, $validated, true)) {
+                throw new InvalidArgumentException('fallbackScrapers must contain unique scraper names distinct from the default');
+            }
+            $validated[] = $fallback;
+        }
+        $this->fallbackScrapers = $validated;
+    }
 
     public static function fromArray(array $data): self {
         $defaultScraper = $data['defaultScraper'] ?? 'none';
@@ -23,6 +40,11 @@ final readonly class ScraperConfig
         $scrapers = $data['scrapers'] ?? [];
         if (!is_array($scrapers)) {
             throw new InvalidArgumentException('Invalid scrapers value in ScraperConfig');
+        }
+
+        $fallbackScrapers = $data['fallbackScrapers'] ?? [];
+        if (!is_array($fallbackScrapers)) {
+            throw new InvalidArgumentException('Invalid fallbackScrapers value in ScraperConfig');
         }
 
         $normalized = [];
@@ -44,6 +66,7 @@ final readonly class ScraperConfig
         return new self(
             defaultScraper: $defaultScraper,
             scrapers: $normalized,
+            fallbackScrapers: $fallbackScrapers,
         );
     }
 
