@@ -13,7 +13,7 @@ return [
 
     'scrapers' => [
         'firecrawl' => [
-            'baseUri' => 'https://api.firecrawl.dev/v1/scrape',
+            'baseUri' => 'https://api.firecrawl.dev/v2/scrape',
             'apiKey' => Env::get('FIRECRAWL_API_KEY', ''),
         ],
         'jinareader' => [

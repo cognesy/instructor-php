@@ -1,7 +1,5 @@
 <?php declare(strict_types=1);
 
-namespace Cognesy\Utils\Web\Scrapers;
-
 namespace Cognesy\Auxiliary\Web\Scrapers;
 
 use Cognesy\Auxiliary\Web\Contracts\CanGetUrlContent;
@@ -12,6 +10,8 @@ use GuzzleHttp\ClientInterface;
 
 class FirecrawlDriver implements CanGetUrlContent
 {
+    private const DEFAULT_ENDPOINT = 'https://api.firecrawl.dev/v2/scrape';
+
     private string $baseUrl;
     private string $apiKey;
     private ClientInterface $client;
@@ -19,10 +19,11 @@ class FirecrawlDriver implements CanGetUrlContent
     public function __construct(
         string $baseUrl = '',
         string $apiKey = '',
+        ?ClientInterface $client = null,
     ) {
-        $this->baseUrl = $baseUrl ?: Env::get('FIRECRAWL_BASE_URI', '');
+        $this->baseUrl = $baseUrl ?: (Env::get('FIRECRAWL_BASE_URI', '') ?: self::DEFAULT_ENDPOINT);
         $this->apiKey = $apiKey ?: Env::get('FIRECRAWL_API_KEY', '');
-        $this->client = new Client();
+        $this->client = $client ?? new Client();
     }
 
     #[\Override]

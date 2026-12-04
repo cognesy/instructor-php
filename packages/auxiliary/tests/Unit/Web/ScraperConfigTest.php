@@ -10,7 +10,7 @@ it('uses injected scraper config default without static settings', function () {
         'defaultScraper' => 'firecrawl',
         'scrapers' => [
             'firecrawl' => [
-                'baseUri' => 'https://api.firecrawl.dev/v1/scrape',
+                'baseUri' => 'https://api.firecrawl.dev/v2/scrape',
                 'apiKey' => 'test-key',
             ],
         ],
@@ -26,7 +26,7 @@ it('allows explicit scraper selection over injected default', function () {
         'defaultScraper' => 'firecrawl',
         'scrapers' => [
             'firecrawl' => [
-                'baseUri' => 'https://api.firecrawl.dev/v1/scrape',
+                'baseUri' => 'https://api.firecrawl.dev/v2/scrape',
                 'apiKey' => 'test-key',
             ],
         ],
