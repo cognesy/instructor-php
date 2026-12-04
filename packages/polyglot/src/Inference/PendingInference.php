@@ -61,6 +61,10 @@ class PendingInference
         return $this->session->executionId();
     }
 
+    public function usageReport(): \Cognesy\Polyglot\Inference\Data\InferenceUsageReport {
+        return $this->session->usageReport();
+    }
+
     public function asJson() : string {
         return $this->response()
             ->findJsonData()

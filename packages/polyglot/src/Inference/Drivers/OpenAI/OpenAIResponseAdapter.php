@@ -33,7 +33,10 @@ class OpenAIResponseAdapter implements CanTranslateInferenceResponse
         $data = $this->decodeResponseData($response->body());
         return new InferenceResponse(
             finishReason: $data['choices'][0]['finish_reason'] ?? '',
-            usage: $this->usageFormat->fromData($data),
+            usage: match ($this->hasUsageData($data)) {
+                true => $this->usageFormat->fromData($data),
+                false => null,
+            },
             responseData: $response,
             message: AssistantMessageAssembler::fromParts($this->makeAssistantParts($data))->message(),
         );

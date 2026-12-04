@@ -30,10 +30,10 @@ final readonly class StopSignal
 
     public static function fromStopException(AgentStopException $stop): self {
         return new self(
-            reason: StopReason::StopRequested,
+            reason: $stop->signal->reason,
             message: $stop->getMessage(),
-            context: $stop->context,
-            source: $stop->source,
+            context: array_replace($stop->signal->context, $stop->context),
+            source: $stop->source ?? $stop->signal->source,
         );
     }
 

@@ -36,6 +36,7 @@ use Cognesy\Polyglot\Inference\Drivers\Glm\GlmBodyFormat;
 use Cognesy\Polyglot\Inference\Drivers\Glm\GlmResponseAdapter;
 use Cognesy\Polyglot\Inference\Drivers\Groq\GroqBodyFormat;
 use Cognesy\Polyglot\Inference\Drivers\Groq\GroqUsageFormat;
+use Cognesy\Polyglot\Inference\Drivers\Groq\GroqResponseAdapter;
 use Cognesy\Polyglot\Inference\Drivers\HuggingFace\HuggingFaceBodyFormat;
 use Cognesy\Polyglot\Inference\Drivers\HuggingFace\HuggingFaceRequestAdapter;
 use Cognesy\Polyglot\Inference\Drivers\Inception\InceptionBodyFormat;
@@ -193,6 +194,7 @@ final class InferenceDriverRegistry implements CanProvideInferenceDrivers
             ),
             'groq' => new InferenceDriverSpec(
                 bodyFormat: GroqBodyFormat::class,
+                responseAdapter: GroqResponseAdapter::class,
                 usageFormat: GroqUsageFormat::class,
             ),
             'inception' => new InferenceDriverSpec(bodyFormat: InceptionBodyFormat::class),

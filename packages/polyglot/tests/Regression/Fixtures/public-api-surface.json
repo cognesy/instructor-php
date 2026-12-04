@@ -49,7 +49,8 @@
         "get": "get(): Cognesy\\Messages\\Message",
         "isStreamed": "isStreamed(): bool",
         "response": "response(): Cognesy\\Polyglot\\Inference\\Data\\InferenceResponse",
-        "stream": "stream(): Cognesy\\Polyglot\\Inference\\Streaming\\InferenceStream"
+        "stream": "stream(): Cognesy\\Polyglot\\Inference\\Streaming\\InferenceStream",
+        "usageReport": "usageReport(): Cognesy\\Polyglot\\Inference\\Data\\InferenceUsageReport"
     },
     "Cognesy\\Polyglot\\Inference\\LLMProvider": {
         "explicitInferenceDriver": "explicitInferenceDriver(): ?Cognesy\\Polyglot\\Inference\\Contracts\\CanProcessInferenceRequest",

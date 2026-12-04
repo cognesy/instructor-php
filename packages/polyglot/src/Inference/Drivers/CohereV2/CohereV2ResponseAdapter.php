@@ -34,7 +34,10 @@ class CohereV2ResponseAdapter extends OpenAIResponseAdapter
 
         return new InferenceResponse(
             finishReason: $data['finish_reason'] ?? '',
-            usage: $this->usageFormat->fromData($data),
+            usage: match ($this->hasUsageData($data)) {
+                true => $this->usageFormat->fromData($data),
+                false => null,
+            },
             responseData: $response,
             message: AssistantMessageAssembler::fromParts($this->makeAssistantParts($data))->message(),
         );

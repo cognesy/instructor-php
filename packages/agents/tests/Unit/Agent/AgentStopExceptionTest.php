@@ -18,7 +18,7 @@ use Cognesy\Messages\Messages;
 describe('AgentStopException', function () {
     it('records a stop signal when a stop exception is thrown', function () {
         $signal = new StopSignal(
-            reason: StopReason::Completed,
+            reason: StopReason::UserRequested,
             message: 'stop now',
             source: 'TestStop',
         );
@@ -56,11 +56,11 @@ describe('AgentStopException', function () {
         // The step from AgentStopException is not recorded on state by the loop;
         // handleStopException only extracts the stop signal, not the step.
         expect($finalState->stepCount())->toBe(0);
-        // fromStopException always maps to StopRequested, with source from the exception
-        expect($finalState->stopReason())->toBe(StopReason::StopRequested);
+        // Preserve the typed signal through loop state and continuation events.
+        expect($finalState->stopReason())->toBe(StopReason::UserRequested);
         expect($finalState->stopSource())->toBe('TestStop');
         expect($events)->toHaveCount(1);
-        expect($events[0]->stopReason())->toBe(StopReason::StopRequested);
+        expect($events[0]->stopReason())->toBe(StopReason::UserRequested);
         expect($events[0]->resolvedBy())->toBe('TestStop');
     });
 });
