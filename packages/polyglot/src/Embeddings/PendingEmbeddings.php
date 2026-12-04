@@ -9,6 +9,8 @@ use Cognesy\Polyglot\Embeddings\Contracts\CanHandleVectorization;
 use Cognesy\Polyglot\Embeddings\Data\EmbeddingsRequest;
 use Cognesy\Polyglot\Embeddings\Data\EmbeddingsResponse;
 use Cognesy\Polyglot\Embeddings\Events\EmbeddingsResponseReceived;
+use Cognesy\Polyglot\Support\Retry\CanDelayRetries;
+use Cognesy\Polyglot\Support\Retry\SystemRetryDelay;
 use Psr\EventDispatcher\EventDispatcherInterface;
 
 class PendingEmbeddings
@@ -21,11 +23,15 @@ class PendingEmbeddings
 
     private ?EmbeddingsResponse $response = null;
 
+    private readonly CanDelayRetries $retryDelay;
+
     public function __construct(
         EmbeddingsRequest $request,
         CanHandleVectorization $driver,
         EventDispatcherInterface $events,
+        ?CanDelayRetries $retryDelay = null,
     ) {
+        $this->retryDelay = $retryDelay ?? new SystemRetryDelay;
         $this->events = $events;
         $this->request = $request;
         $this->driver = $driver;
@@ -67,7 +73,7 @@ class PendingEmbeddings
                 }
                 $delayMs = $policy->delayMsForAttempt($attempt);
                 if ($delayMs > 0) {
-                    usleep($delayMs * 1000);
+                    $this->retryDelay->delay($delayMs);
                 }
             }
         }

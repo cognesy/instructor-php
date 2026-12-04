@@ -140,6 +140,7 @@ readonly class AgentLoop implements CanControlAgentLoop, CanAcceptEventHandler
                         break;
                     }
 
+                    $state = $state->withCurrentStepStarted();
                     $stepStarted = true;
                     $state = $this->handleToolUse($state, $driver);
                 } catch (AgentStopException $stop) {
@@ -280,7 +281,7 @@ readonly class AgentLoop implements CanControlAgentLoop, CanAcceptEventHandler
     }
 
     private function shouldStopAtCheckpoint(AgentState $state): bool {
-        $shouldStop = $state->executionContinuation()?->shouldStop() ?? false;
+        $shouldStop = $state->executionContinuation()->shouldStop();
         if ($shouldStop) {
             $this->emitContinuationEvaluated($state);
         }

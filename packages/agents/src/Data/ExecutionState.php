@@ -39,7 +39,7 @@ final readonly class ExecutionState
             completedAt: null,
             stepExecutions: StepExecutions::empty(),
             continuation: ExecutionContinuation::fresh(),
-            currentStepStartedAt: new DateTimeImmutable(),
+            currentStepStartedAt: null,
             currentStep: null,
         );
     }
@@ -224,11 +224,15 @@ final readonly class ExecutionState
         return $this->with(continuation: $this->continuation->withNewStopSignal($signal));
     }
 
+    public function withCurrentStepStarted(): self {
+        return match ($this->currentStepStartedAt) {
+            null => $this->with(currentStepStartedAt: new DateTimeImmutable()),
+            default => $this,
+        };
+    }
+
     public function withCurrentStep(AgentStep $step): self {
-        return $this->with(
-            currentStepStartedAt: new DateTimeImmutable(),
-            currentStep: $step,
-        );
+        return $this->withCurrentStepStarted()->with(currentStep: $step);
     }
 
     // SERIALIZATION ///////////////////////////////////////
@@ -237,11 +241,11 @@ final readonly class ExecutionState
         return [
             'executionId' => $this->executionId->value,
             'status' => $this->status->value,
-            'startedAt' => $this->startedAt->format(DateTimeImmutable::ATOM),
-            'completedAt' => $this->completedAt?->format(DateTimeImmutable::ATOM),
+            'startedAt' => $this->startedAt->format('Y-m-d\TH:i:s.uP'),
+            'completedAt' => $this->completedAt?->format('Y-m-d\TH:i:s.uP'),
             'stepExecutions' => $this->stepExecutions->toArray(),
             'continuation' => $this->continuation->toArray(),
-            'currentStepStartedAt' => $this->currentStepStartedAt?->format(DateTimeImmutable::ATOM),
+            'currentStepStartedAt' => $this->currentStepStartedAt?->format('Y-m-d\TH:i:s.uP'),
             'currentStep' => $this->currentStep?->toArray(),
         ];
     }

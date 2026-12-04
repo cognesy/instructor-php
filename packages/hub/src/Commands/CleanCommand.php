@@ -131,9 +131,6 @@ class CleanCommand extends Command
         if ($olderThan) {
             try {
                 $interval = \DateInterval::createFromDateString($olderThan);
-                if ($interval === false) {
-                    throw new \Exception('Invalid interval');
-                }
                 $removed += $this->tracker->removeOlderThan($interval);
                 if (!$silent) {
                     Cli::outln('');

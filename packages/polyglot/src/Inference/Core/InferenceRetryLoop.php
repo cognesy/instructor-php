@@ -11,6 +11,8 @@ use Cognesy\Polyglot\Inference\Data\InferenceRequest;
 use Cognesy\Polyglot\Inference\Data\InferenceResponse;
 use Cognesy\Polyglot\Inference\Enums\InferenceFailureAction;
 use Cognesy\Polyglot\Inference\Enums\InferenceFinishReason;
+use Cognesy\Polyglot\Support\Retry\CanDelayRetries;
+use Cognesy\Polyglot\Support\Retry\SystemRetryDelay;
 
 /**
  * Every "should we go round again, and if so with what request" decision for one execution.
@@ -31,11 +33,13 @@ final class InferenceRetryLoop
 {
     private readonly InferenceRetryPolicy $policy;
     private readonly int $maxAttempts;
+    private readonly CanDelayRetries $retryDelay;
 
     /** Length recoveries already spent. Distinct from the attempt budget on purpose. */
     private int $lengthRetries = 0;
 
-    public function __construct(?InferenceRetryPolicy $policy) {
+    public function __construct(?InferenceRetryPolicy $policy, ?CanDelayRetries $retryDelay = null) {
+        $this->retryDelay = $retryDelay ?? new SystemRetryDelay;
         $this->policy = $policy ?? new InferenceRetryPolicy;
         $this->maxAttempts = max(1, $this->policy->maxAttempts);
     }
@@ -72,7 +76,7 @@ final class InferenceRetryLoop
     public function awaitRetryDelay(int $attemptNumber): void {
         $delayMs = $this->policy->delayMsForAttempt($attemptNumber);
         if ($delayMs > 0) {
-            usleep($delayMs * 1000);
+            $this->retryDelay->delay($delayMs);
         }
     }
 

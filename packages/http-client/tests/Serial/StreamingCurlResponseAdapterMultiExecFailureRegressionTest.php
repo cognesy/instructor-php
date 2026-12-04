@@ -6,6 +6,10 @@ namespace Cognesy\Http\Drivers\Curl {
         public static bool $forceExecFailure = false;
         public static bool $forceComplete = false;
         public static bool $forceTransferFailure = false;
+        /** @var null|\Closure(): int scripted curl_multi_exec returning stillRunning */
+        public static ?\Closure $scriptedExec = null;
+        /** @var list<string> */
+        public static array $log = [];
     }
 
     function curl_multi_exec(\CurlMultiHandle $multiHandle, int &$stillRunning): int {
@@ -17,8 +21,21 @@ namespace Cognesy\Http\Drivers\Curl {
             $stillRunning = 0;
             return CURLM_OK;
         }
+        if (StreamingCurlExecFailureHook::$scriptedExec !== null) {
+            $stillRunning = (StreamingCurlExecFailureHook::$scriptedExec)();
+            return CURLM_OK;
+        }
 
         return \curl_multi_exec($multiHandle, $stillRunning);
+    }
+
+    function curl_multi_select(\CurlMultiHandle $multiHandle, float $timeout = 1.0): int {
+        if (StreamingCurlExecFailureHook::$scriptedExec !== null) {
+            StreamingCurlExecFailureHook::$log[] = 'select';
+            return 0;
+        }
+
+        return \curl_multi_select($multiHandle, $timeout);
     }
 
     function curl_multi_info_read(\CurlMultiHandle $multiHandle): array|false {
@@ -286,5 +303,54 @@ namespace {
             ->and($completed)->not->toBeNull()
             ->and($completed->data['chunks'])->toBe(3)
             ->and($completed->data['bytes'])->toBe(7);
+    });
+
+    /**
+     * Bytes queued by curl_multi_exec's write callback must reach the consumer before the
+     * adapter blocks in curl_multi_select: selecting first stalled each received SSE event
+     * until the next packet arrived or the 100 ms select timeout elapsed.
+     */
+    it('yields bytes queued by curl_multi_exec before blocking in curl_multi_select', function () {
+        if (!extension_loaded('curl')) {
+            Assert::markTestSkipped('cURL extension not available');
+        }
+
+        $handle = CurlHandle::create('http://127.0.0.1:65535', 'GET');
+        $multi = curl_multi_init();
+        curl_multi_add_handle($multi, $handle->native());
+        $queue = new \SplQueue();
+        $headerParser = new HeaderParser();
+        $headerParser->parse("HTTP/1.1 200 OK\r\n");
+        $headerParser->parse("Content-Type: text/event-stream\r\n");
+        $adapter = new StreamingCurlResponseAdapter(
+            handle: $handle,
+            multi: $multi,
+            queue: $queue,
+            headerParser: $headerParser,
+            events: new EventDispatcher(),
+            chunkSize: 1024,
+        );
+
+        $script = ["data: 1\n\n", '', "data: 2\n\n", null];
+        StreamingCurlExecFailureHook::$log = [];
+        StreamingCurlExecFailureHook::$scriptedExec = static function () use (&$script, $queue): int {
+            $next = array_shift($script);
+            if ($next === null) {
+                return 0;
+            }
+            if ($next !== '') {
+                $queue->enqueue($next);
+            }
+            return 1;
+        };
+        try {
+            foreach ($adapter->toHttpResponse()->stream() as $chunk) {
+                StreamingCurlExecFailureHook::$log[] = 'chunk:' . trim($chunk);
+            }
+        } finally {
+            StreamingCurlExecFailureHook::$scriptedExec = null;
+        }
+
+        expect(StreamingCurlExecFailureHook::$log)->toBe(['chunk:data: 1', 'select', 'chunk:data: 2']);
     });
 }
