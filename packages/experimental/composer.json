@@ -15,7 +15,7 @@
   ],
   "autoload": {
     "psr-4": {
-      "Cognesy\\Experimental\\": "/src"
+      "Cognesy\\Experimental\\": "src/"
     }
   },
   "autoload-dev": {

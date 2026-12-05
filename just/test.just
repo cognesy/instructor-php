@@ -44,6 +44,11 @@ test-integration *filter:
 test-package pkg *filter:
     bash ./scripts/test/test-package.sh {{pkg}} {{filter}}
 
+# Resolve a fresh standalone package against the published dependencies.
+[group('test'), doc('Resolve and test a standalone package using Packagist')]
+test-package-standalone pkg:
+    bash ./scripts/test/test-package-standalone.sh {{quote(pkg)}}
+
 # Full package suite INCLUDING Integration (slow, may need API keys).
 [group('test'), doc('One package incl. Integration (slow, may need keys)')]
 test-package-full pkg *filter:
