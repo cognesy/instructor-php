@@ -18,7 +18,7 @@ the number of tokens processed and the time to first token.
 Request 1:  [cached context] + [new question]  -->  cache write
 Request 2:  [cached context] + [new question]  -->  cache read (faster, cheaper)
 Request 3:  [cached context] + [new question]  -->  cache read (faster, cheaper)
-// @doctest id="1190"
+// @doctest id="d82b"
 ```
 
 
@@ -43,7 +43,7 @@ $inference = Inference::using('anthropic')
     ]));
 
 $response = $inference->response();
-// @doctest id="e99a"
+// @doctest id="42ca"
 ```
 
 Anthropic selects the last eligible block and moves the breakpoint forward as you send
@@ -89,7 +89,7 @@ $response2 = $inference
 
 echo $response2->message()->content()->toString() . "\n";
 echo 'Cache read tokens: ' . $response2->usage()->cacheReadTokens . "\n";
-// @doctest id="cba2"
+// @doctest id="dfc7"
 ```
 
 The first request populates the provider's cache (you may see `cacheWriteTokens` reported).
@@ -142,7 +142,7 @@ $inference = Inference::using('anthropic')->withCachedContext(
 
 // Each follow-up query reuses the cached system prompt and tool definitions
 $response = $inference->withMessages(Messages::fromString('Extract entities from: "Apple announced the new iPhone in Cupertino."'))->response();
-// @doctest id="057e"
+// @doctest id="b7cc"
 ```
 
 
@@ -180,7 +180,7 @@ foreach ($questions as $question) {
     echo "A: " . $response->message()->content()->toString() . "\n";
     echo "Cache read tokens: " . $response->usage()->cacheReadTokens . "\n\n";
 }
-// @doctest id="a6a8"
+// @doctest id="d7f3"
 ```
 
 After the first request populates the provider's cache, subsequent questions benefit from
@@ -208,7 +208,7 @@ echo "Input tokens:       " . $usage->inputTokens . "\n";
 echo "Output tokens:      " . $usage->outputTokens . "\n";
 echo "Cache read tokens:  " . $usage->cacheReadTokens . "\n";
 echo "Cache write tokens: " . $usage->cacheWriteTokens . "\n";
-// @doctest id="1a3e"
+// @doctest id="dee5"
 ```
 
 
@@ -251,7 +251,7 @@ $inference = Inference::using('anthropic')->withCachedContext(
     messages: Messages::fromString('Large stable document...'),
     ttl: '1h',
 );
-// @doctest id="6ee3"
+// @doctest id="eae9"
 ```
 
 For structured extraction, use
