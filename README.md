@@ -453,7 +453,7 @@ Instructor is a library that allows you to extract structured, validated data fr
 
 Instructor simplifies LLM integration in PHP projects. It handles the complexity of extracting structured data from LLM outputs, so you can focus on building your application logic and iterate faster.
 
-Instructor for PHP is inspired by the [Instructor](https://jxnl.github.io/instructor/) library for Python created by [Jason Liu](https://twitter.com/jxnlco).
+Instructor for PHP is inspired by the [Instructor](https://python.useinstructor.com/) library for Python created by [Jason Liu](https://twitter.com/jxnlco).
 
 ![image](docs/images/concept.png)
 
