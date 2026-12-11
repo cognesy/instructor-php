@@ -34,14 +34,19 @@ final readonly class PerplexityRequestAdapter implements DecisionRequestAdapter
         $this->config->assertBearerAuthentication();
         $this->assertNoulDefinitions($request);
 
+        $headers = [
+            'Authorization' => "Bearer {$this->config->apiKey}",
+            'Content-Type' => 'application/json',
+            'Accept' => 'application/json',
+        ];
+        if (strtolower((string) parse_url($this->config->apiUrl, PHP_URL_HOST)) === 'api.perplexity.ai') {
+            $headers['X-Pplx-Integration'] = 'instructor-php';
+        }
+
         $httpRequest = new HttpRequest(
             url: rtrim($this->config->apiUrl, '/').'/'.ltrim($this->config->endpoint, '/'),
             method: 'POST',
-            headers: [
-                'Authorization' => "Bearer {$this->config->apiKey}",
-                'Content-Type' => 'application/json',
-                'Accept' => 'application/json',
-            ],
+            headers: $headers,
             body: $this->encoder->encode($request, $model),
             options: [],
         );

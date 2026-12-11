@@ -20,13 +20,18 @@ class PerplexityRequestAdapter implements EmbedRequestAdapter
     #[\Override]
     public function toHttpClientRequest(EmbeddingsRequest $request): HttpRequest
     {
+        $headers = [
+            'Authorization' => "Bearer {$this->config->apiKey}",
+            'Content-Type' => 'application/json; charset=utf-8',
+        ];
+        if (strtolower((string) parse_url($this->config->apiUrl, PHP_URL_HOST)) === 'api.perplexity.ai') {
+            $headers['X-Pplx-Integration'] = 'instructor-php';
+        }
+
         return new HttpRequest(
             url: $this->endpointUrl($request->model() ?: $this->config->model),
             method: 'POST',
-            headers: [
-                'Authorization' => "Bearer {$this->config->apiKey}",
-                'Content-Type' => 'application/json; charset=utf-8',
-            ],
+            headers: $headers,
             body: $this->bodyFormat->toRequestBody($request),
             options: [],
         );
