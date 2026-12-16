@@ -29,7 +29,7 @@ return [
         ],
     ],
 ];
-// @doctest id="ac4d"
+// @doctest id="15d5"
 ```
 
 The package resolves and exposes:
@@ -63,7 +63,7 @@ return [
         ],
     ],
 ];
-// @doctest id="4b23"
+// @doctest id="5412"
 ```
 
 Tag-driven contributions:
@@ -80,7 +80,7 @@ $this->app->bind(App\Agents\Schemas\LeadSchema::class, fn () => new SchemaRegist
     schema: App\Data\LeadData::class,
 ));
 $this->app->tag(App\Agents\Schemas\LeadSchema::class, AgentRegistryTags::SCHEMAS);
-// @doctest id="c2b2"
+// @doctest id="eb8b"
 ```
 
 ## Persistence
@@ -90,14 +90,14 @@ For database-backed sessions:
 ```bash
 php artisan vendor:publish --tag=instructor-migrations
 php artisan migrate
-# @doctest id="772f"
+# @doctest id="8cb0"
 ```
 
 Then set:
 
 ```env
 INSTRUCTOR_NATIVE_AGENT_SESSION_STORE=database
-// @doctest id="4cfc"
+// @doctest id="628a"
 ```
 
 If you keep the default `memory` store, native sessions stay process-local and ephemeral.
