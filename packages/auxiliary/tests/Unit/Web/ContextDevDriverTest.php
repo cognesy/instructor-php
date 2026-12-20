@@ -20,9 +20,16 @@ it('requests Context HTML and records reported credits', function (string $endpo
     ], JSON_THROW_ON_ERROR))]));
     $handler->push(Middleware::history($history));
     $usage = new ScrapeUsage();
-    $driver = new ContextDevDriver($endpoint, 'test-key', new Client(['handler' => $handler]), $usage);
+    $previousEndpoint = getenv('CONTEXT_DEV_BASE_URI');
+    putenv('CONTEXT_DEV_BASE_URI=');
+    try {
+        $driver = new ContextDevDriver($endpoint, 'test-key', new Client(['handler' => $handler]), $usage);
+        $content = $driver->getContent('https://example.test/article');
+    } finally {
+        putenv($previousEndpoint === false ? 'CONTEXT_DEV_BASE_URI' : 'CONTEXT_DEV_BASE_URI=' . $previousEndpoint);
+    }
 
-    expect($driver->getContent('https://example.test/article'))->toBe('<p>Example</p>');
+    expect($content)->toBe('<p>Example</p>');
     $request = $history[0]['request'];
     expect((string) $request->getUri())->toBe($expected)
         ->and($request->getMethod())->toBe('POST')
