@@ -292,7 +292,7 @@ Update old streaming code like this:
 - replace partial-response iteration with `stream()->deltas()`
 - assemble final raw output with `final()`
 - move partial structured parsing to Instructor or your own delta accumulator
-## Unreleased: attempt usage snapshots
+## 2.15: Attempt Usage Snapshots
 
 `PendingInference::usageReport()` returns a bounded accounting snapshot without
 triggering inference. It exposes `startedAttempts`, `completedResponses`,
@@ -309,3 +309,14 @@ Read `observation->toArray()` for reported counters; absent keys are unknown.
 
 The attempt-list usage reducer now preserves observations from its first actual
 attempt instead of treating its initial zero accumulator as unreported usage.
+
+## 2.15: Usage Categories No Longer Overlap
+
+For OpenAI-style providers, `InferenceUsage::$inputTokens` no longer includes cached tokens and
+`$outputTokens` no longer includes reasoning tokens. `total()` now matches the provider's total.
+
+- provider prompt tokens: `inputTokens + cacheReadTokens`
+- provider completion tokens: `outputTokens + reasoningTokens`
+
+`InferencePricing` now defaults the reasoning price to the output price instead of the input price.
+Set `reasoning` explicitly if your provider bills it at another rate.
