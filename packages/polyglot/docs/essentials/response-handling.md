@@ -130,8 +130,8 @@ tokens:
 
 $usage = $response->usage();
 
-$usage->inputTokens;       // Input / prompt tokens
-$usage->outputTokens;      // Output / completion tokens
+$usage->inputTokens;       // Input / prompt tokens, excluding reported cached tokens
+$usage->outputTokens;      // Output / completion tokens, excluding reported reasoning tokens
 $usage->cacheWriteTokens;  // Tokens written to cache when reported by provider
 $usage->cacheReadTokens;   // Tokens read from cache when reported by provider
 $usage->reasoningTokens;   // Reasoning / thinking tokens
@@ -142,6 +142,10 @@ $usage->output();  // outputTokens + reasoningTokens
 $usage->cache();   // cacheWriteTokens + cacheReadTokens
 $usage->total();   // Sum of all token counts
 ```
+
+The counts do not overlap. OpenAI-style APIs include cached tokens in their prompt total and
+reasoning tokens in their completion total; Polyglot separates them, so `total()` matches the
+provider's own total.
 
 ## Handling Tool Calls
 
