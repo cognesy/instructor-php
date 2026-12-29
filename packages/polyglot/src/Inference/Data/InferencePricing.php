@@ -25,10 +25,10 @@ final class InferencePricing
     ) {
         $this->inputPerMToken = $inputPerMToken;
         $this->outputPerMToken = $outputPerMToken;
-        // Default to input price if not specified
+        // Cache tokens default to the input price; reasoning is billed as output
         $this->cacheReadPerMToken = $cacheReadPerMToken ?? $inputPerMToken;
         $this->cacheWritePerMToken = $cacheWritePerMToken ?? $inputPerMToken;
-        $this->reasoningPerMToken = $reasoningPerMToken ?? $inputPerMToken;
+        $this->reasoningPerMToken = $reasoningPerMToken ?? $outputPerMToken;
     }
 
     // CONSTRUCTORS ///////////////////////////////////////////////////////
@@ -40,7 +40,7 @@ final class InferencePricing
     /**
      * Create from array with prices in $/1M tokens.
      * Keys: input, output, cacheRead, cacheWrite, reasoning
-     * If cacheRead, cacheWrite, or reasoning are not specified, they default to input price.
+     * If not specified, cacheRead and cacheWrite default to the input price, reasoning to the output price.
      *
      * @throws InvalidArgumentException If any pricing value is non-numeric or negative
      */
