@@ -35,10 +35,10 @@ it('requests Context HTML and records reported credits', function (string $endpo
         ->and($request->getMethod())->toBe('POST')
         ->and($request->getHeaderLine('Authorization'))->toBe('Bearer test-key')
         ->and(json_decode((string) $request->getBody(), true, flags: JSON_THROW_ON_ERROR))->toBe([
-            'url' => 'https://example.test/article', 'formats' => ['html' => true],
+            'url' => 'https://example.test/article', 'formats' => ['html' => true], 'timeoutOpts' => ['milliseconds' => 30_000],
         ])
         ->and($history[0]['options']['allow_redirects'])->toBeFalse()
-        ->and($history[0]['options']['timeout'])->toBe(30)
+        ->and($history[0]['options']['timeout'])->toBe(35)
         ->and($usage->providers()['context'])->toBe(['attempts' => 1, 'unknownCostAttempts' => 0, 'units' => ['credits' => 2]]);
 })->with([
     'default' => ['', 'https://api.context.dev/v1/web/scrape'],

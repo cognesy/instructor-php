@@ -14,6 +14,9 @@ use Throwable;
 class ContextDevDriver implements CanGetUrlContent
 {
     private const string DEFAULT_ENDPOINT = 'https://api.context.dev/v1/web/scrape';
+    private const int API_DEADLINE_MS = 30_000;
+    /** Outlasts the API deadline: scrapes that finish after the client gives up are still charged. */
+    private const int CLIENT_TIMEOUT_SECONDS = 35;
 
     private string $baseUrl;
     private string $apiKey;
@@ -39,8 +42,12 @@ class ContextDevDriver implements CanGetUrlContent
         try {
             $response = $this->client->request('POST', $this->baseUrl, [
                 'headers' => ['Authorization' => 'Bearer ' . $this->apiKey, 'Accept' => 'application/json'],
-                'json' => ['url' => $url, 'formats' => ['html' => true]],
-                'timeout' => 30,
+                'json' => [
+                    'url' => $url,
+                    'formats' => ['html' => true],
+                    'timeoutOpts' => ['milliseconds' => self::API_DEADLINE_MS],
+                ],
+                'timeout' => self::CLIENT_TIMEOUT_SECONDS,
                 'allow_redirects' => false,
                 'http_errors' => false,
             ]);
