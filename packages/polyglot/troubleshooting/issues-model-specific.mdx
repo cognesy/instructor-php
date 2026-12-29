@@ -22,7 +22,7 @@ $text = Inference::using('openai')
     ->withModel('gpt-6-luna')
     ->withMessages(Messages::fromString('Hello'))
     ->get();
-// @doctest id="a7f6"
+// @doctest id="1fae"
 ```
 
 Models are periodically deprecated or renamed by providers. If a model that previously worked suddenly fails, check the provider's release notes for changes.
@@ -76,7 +76,7 @@ $text = Inference::using('openai')
     ->withMessages(Messages::fromString('What is 2 + 2?'))
     ->withTools($myTools)
     ->get();
-// @doctest id="1b82"
+// @doctest id="1dba"
 ```
 
 ## JSON and Structured Output Support
@@ -114,7 +114,7 @@ $stream = Inference::using('openai')
 foreach ($stream->deltas() as $delta) {
     echo $delta->messageChunks->textDelta();
 }
-// @doctest id="fb73"
+// @doctest id="695f"
 ```
 
 ## Vision and Multimodal Capabilities
@@ -157,7 +157,7 @@ $response = withFallback(
     ['gpt-5.6', 'gpt-6-luna'],
     'Explain general relativity.',
 );
-// @doctest id="b3f2"
+// @doctest id="35a4"
 ```
 
 ## Debugging Approach
