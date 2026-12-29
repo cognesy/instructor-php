@@ -43,7 +43,7 @@ final class CallableSchemaFactory
             $parameterName = $parameter->getName();
             $hasDefaultValue = $parameter->isDefaultValueAvailable();
             $defaultValue = $hasDefaultValue ? $parameter->getDefaultValue() : null;
-            $parameterSchema = $this->schemaFactory()->fromType(
+            $parameterSchema = $this->schemaFactory()->schemaForType(
                 type: $this->parameterType($parameter),
                 name: $parameterName,
                 description: self::parameterDescription($function->getDocComment() ?: '', $parameterName),

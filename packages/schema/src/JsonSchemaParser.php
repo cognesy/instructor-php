@@ -28,7 +28,7 @@ class JsonSchemaParser implements CanParseJsonSchema
     ) : ObjectSchema {
         $schema = $this->parse(JsonSchema::fromArray($jsonSchema));
 
-        $withMetadata = SchemaFactory::withMetadata(
+        $withMetadata = SchemaFactory::copyWithMetadata(
             $schema,
             name: $customName !== '' ? $customName : null,
             description: $customDescription !== '' ? $customDescription : null,

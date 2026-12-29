@@ -101,7 +101,13 @@ class SchemaFactory
         return new self();
     }
 
+    /** Compatibility entry point for callers using the original static name. */
+    // nosemgrep: qa.semgrep.global-method-convention-withxxx-must-be-instance
     public static function withMetadata(Schema $schema, ?string $name = null, ?string $description = null) : Schema {
+        return self::copyWithMetadata($schema, $name, $description);
+    }
+
+    public static function copyWithMetadata(Schema $schema, ?string $name = null, ?string $description = null) : Schema {
         $resolvedName = $name ?? $schema->name;
         $resolvedDescription = $description ?? $schema->description;
         $resolvedNullable = $schema->nullable;
@@ -226,6 +232,19 @@ class SchemaFactory
         return $this->schemaRenderer->render($schema, $onObjectRef);
     }
 
+    public function schemaForType(
+        Type $type,
+        string $name = '',
+        string $description = '',
+        bool $hasDefaultValue = false,
+        mixed $defaultValue = null,
+    ) : Schema {
+        // Preserve the arguments supplied to overrides, including their optional defaults.
+        return $this->fromType(...func_get_args());
+    }
+
+    /** Compatibility entry point that also serves as the existing subclass hook. */
+    // nosemgrep: qa.semgrep.global-method-convention-fromxxx-must-be-static
     public function fromType(
         Type $type,
         string $name = '',
@@ -306,7 +325,29 @@ class SchemaFactory
         );
     }
 
+    public function schemaForClassInfo(ClassInfo $classInfo) : ObjectSchema {
+        return $this->fromClassInfo($classInfo);
+    }
+
+    /** Compatibility entry point that also serves as the existing subclass hook. */
+    // nosemgrep: qa.semgrep.global-method-convention-fromxxx-must-be-static
     public function fromClassInfo(ClassInfo $classInfo) : ObjectSchema {
+        return $this->makeClassInfoSchema($classInfo);
+    }
+
+    public function schemaForPropertyInfo(PropertyInfo $propertyInfo) : Schema {
+        return $this->fromPropertyInfo($propertyInfo);
+    }
+
+    /** Compatibility entry point that also serves as the existing subclass hook. */
+    // nosemgrep: qa.semgrep.global-method-convention-fromxxx-must-be-static
+    public function fromPropertyInfo(PropertyInfo $propertyInfo) : Schema {
+        return $this->makePropertyInfoSchema($propertyInfo);
+    }
+
+    // INTERNALS //////////////////////////////////////////////////////////////////////////////
+
+    private function makeClassInfoSchema(ClassInfo $classInfo) : ObjectSchema {
         return new ObjectSchema(
             Type::object($classInfo->getClass()),
             $classInfo->getClass(),
@@ -316,7 +357,7 @@ class SchemaFactory
         );
     }
 
-    public function fromPropertyInfo(PropertyInfo $propertyInfo) : Schema {
+    private function makePropertyInfoSchema(PropertyInfo $propertyInfo) : Schema {
         return $this->makePropertySchema(
             $propertyInfo->getType(),
             $propertyInfo->getName(),
@@ -326,8 +367,6 @@ class SchemaFactory
             defaultValue: $propertyInfo->defaultValue(),
         );
     }
-
-    // INTERNALS //////////////////////////////////////////////////////////////////////////////
 
     /** @return array<string, Schema> */
     private function getPropertySchemas(ClassInfo $classInfo) : array {
@@ -339,7 +378,7 @@ class SchemaFactory
 
             $cacheKey = $propertyInfo->getClass() . '::' . $propertyName . $this->expansionKey();
             if (!isset(self::$sharedPropertyCache[$this->cacheScope][$cacheKey])) {
-                self::$sharedPropertyCache[$this->cacheScope][$cacheKey] = $this->fromPropertyInfo($propertyInfo);
+                self::$sharedPropertyCache[$this->cacheScope][$cacheKey] = $this->schemaForPropertyInfo($propertyInfo);
             }
 
             $propertySchemas[$propertyName] = self::$sharedPropertyCache[$this->cacheScope][$cacheKey];

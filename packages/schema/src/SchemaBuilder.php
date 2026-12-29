@@ -62,7 +62,7 @@ final class SchemaBuilder
     }
 
     public function withProperty(string $name, Schema $schema, bool $required = true) : self {
-        $propertySchema = SchemaFactory::withMetadata($schema, name: $name);
+        $propertySchema = SchemaFactory::copyWithMetadata($schema, name: $name);
         $properties = $this->properties;
         $properties[$name] = $propertySchema;
 
@@ -129,7 +129,7 @@ final class SchemaBuilder
 
     /** @param class-string $class */
     public function object(string $name, string $class, string $description = '', bool $required = true) : self {
-        $schema = $this->schemaFactory->fromType(Type::object($class), $name, $description);
+        $schema = $this->schemaFactory->schemaForType(Type::object($class), $name, $description);
         return $this->withProperty($name, $schema, $required);
     }
 
@@ -141,7 +141,7 @@ final class SchemaBuilder
                 type: Type::list(TypeInfo::normalize($itemType)),
                 name: $name,
                 description: $description,
-                nestedItemSchema: $schemaFactory->fromType(TypeInfo::normalize($itemType), 'item', ''),
+                nestedItemSchema: $schemaFactory->schemaForType(TypeInfo::normalize($itemType), 'item', ''),
             ),
             $itemType instanceof Schema => new CollectionSchema(
                 type: Type::list(TypeInfo::normalize($itemType->type())),
@@ -162,7 +162,7 @@ final class SchemaBuilder
         bool $required = true,
     ) : self {
         $nested = self::resolveShape($name, $description, $shape);
-        $schema = SchemaFactory::withMetadata(
+        $schema = SchemaFactory::copyWithMetadata(
             schema: $nested->schema(),
             name: $name,
             description: $description !== '' ? $description : $nested->description(),
