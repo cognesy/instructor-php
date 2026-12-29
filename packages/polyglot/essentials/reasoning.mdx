@@ -18,7 +18,7 @@ $message = Inference::using('openai')
         ReasoningSelection::effort(ReasoningEffort::High),
     )
     ->get();
-// @doctest id="4327"
+// @doctest id="3dca"
 ```
 
 The portable effort vocabulary is `minimal`, `low`, `medium`, `high`,
@@ -40,7 +40,7 @@ ReasoningSelection::effort(ReasoningEffort::Medium);
 ReasoningSelection::budget(4096);
 ReasoningSelection::adaptive();
 ReasoningSelection::adaptive(ReasoningEffort::High);
-// @doctest id="10c8"
+// @doctest id="c80b"
 ```
 
 `providerDefault()` is non-invasive: Polyglot emits no reasoning field, so
@@ -127,7 +127,7 @@ $reasoning->reasoningTokensVisible;
 $reasoning->supports(
     ReasoningSelection::effort(ReasoningEffort::Medium),
 );
-// @doctest id="28b4"
+// @doctest id="531d"
 ```
 
 A missing exact pair returns an unknown profile, so `known` is `false`. That is

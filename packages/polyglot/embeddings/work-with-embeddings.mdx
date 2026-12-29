@@ -16,7 +16,7 @@ $response = Embeddings::using('openai')
 $vector = $response->first()?->values() ?? [];
 
 echo "Generated a vector with " . count($vector) . " dimensions.\n";
-// @doctest id="d7be"
+// @doctest id="83ad"
 ```
 
 ## Embedding Multiple Texts
@@ -49,7 +49,7 @@ foreach ($vectors as $index => $vector) {
 // Or get raw float arrays directly
 $valuesArray = $response->toValuesArray();
 // $valuesArray[0] = [0.0123, -0.0456, ...], etc.
-// @doctest id="6d11"
+// @doctest id="e4fc"
 ```
 
 ## Using the Shorthand Method
@@ -68,7 +68,7 @@ $response = Embeddings::using('openai')
         model: 'text-embedding-3-large',
     )
     ->get();
-// @doctest id="5446"
+// @doctest id="69c3"
 ```
 
 ## The EmbeddingsResponse Object
@@ -102,7 +102,7 @@ $response = Embeddings::using('openai')
 $usage = $response->usage();
 echo 'Input tokens: '.($usage->input() ?? 'unknown')."\n";
 echo 'Total tokens: '.($usage->total() ?? 'unknown')."\n";
-// @doctest id="8af5"
+// @doctest id="0cd5"
 ```
 
 ## Working with Vector Objects
@@ -128,7 +128,7 @@ echo "Dimensions: " . count($values) . "\n";
 
 // Get the vector's index/ID in the response
 $id = $vector->id();
-// @doctest id="178d"
+// @doctest id="59f2"
 ```
 
 ### Comparing Vectors
@@ -167,7 +167,7 @@ echo "Euclidean distance: " . round($distance, 4) . "\n";
 // Dot product
 $dot = $vectors[0]->compareTo($vectors[1], Vector::METRIC_DOT_PRODUCT);
 echo "Dot product: " . round($dot, 4) . "\n";
-// @doctest id="fe18"
+// @doctest id="4009"
 ```
 
 You can also use the static methods directly on float arrays:
@@ -180,7 +180,7 @@ use Cognesy\Polyglot\Embeddings\Data\Vector;
 $similarity = Vector::cosineSimilarity($arrayA, $arrayB);
 $distance = Vector::euclideanDistance($arrayA, $arrayB);
 $dot = Vector::dotProduct($arrayA, $arrayB);
-// @doctest id="276d"
+// @doctest id="ca4a"
 ```
 
 ## Finding Similar Documents
@@ -213,7 +213,7 @@ $results = EmbedUtils::findSimilar(
 foreach ($results as $result) {
     echo round($result['similarity'], 4) . " - " . $result['content'] . "\n";
 }
-// @doctest id="bd82"
+// @doctest id="7eca"
 ```
 
 ## Switching Between Providers
@@ -244,7 +244,7 @@ $mistralVector = Embeddings::using('mistral')
     ->withInputs($text)
     ->first();
 echo "Mistral dimensions: " . count($mistralVector->values()) . "\n";
-// @doctest id="db7a"
+// @doctest id="0637"
 ```
 
 ## Provider-Specific Options
@@ -274,7 +274,7 @@ $response = Embeddings::using('cohere')
         'truncate' => 'END',
     ])
     ->get();
-// @doctest id="2498"
+// @doctest id="b3d1"
 ```
 
 ## Custom Configuration
@@ -301,7 +301,7 @@ $vector = Embeddings::fromConfig($config)
     ->first();
 
 echo "Generated embedding with " . count($vector->values()) . " dimensions.\n";
-// @doctest id="bc40"
+// @doctest id="5e73"
 ```
 
 You can also load configuration from a DSN string:
@@ -314,5 +314,5 @@ use Cognesy\Polyglot\Embeddings\Embeddings;
 
 $config = EmbeddingsConfig::fromDsn('openai://model=text-embedding-3-large');
 $embeddings = Embeddings::fromConfig($config);
-// @doctest id="2b75"
+// @doctest id="d8d4"
 ```

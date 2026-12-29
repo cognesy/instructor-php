@@ -22,7 +22,7 @@ packages/polyglot/resources/config/llm/presets/
     gemini.yaml
     groq.yaml
     ...
-// @doctest id="1e0d"
+// @doctest id="3713"
 ```
 
 You load a preset with `LLMConfig::fromPreset()`:
@@ -31,7 +31,7 @@ You load a preset with `LLMConfig::fromPreset()`:
 use Cognesy\Polyglot\Inference\Config\LLMConfig;
 
 $config = LLMConfig::fromPreset('openai');
-// @doctest id="c5fb"
+// @doctest id="04ed"
 ```
 
 The preset resolution searches several paths automatically (project `config/`
@@ -72,7 +72,7 @@ $config = new StructuredOutputConfig(
     maxRetries: 2,
     toolName: 'extract_data',
 );
-// @doctest id="078d"
+// @doctest id="02ef"
 ```
 
 This keeps the package independent from any file-based configuration system while
