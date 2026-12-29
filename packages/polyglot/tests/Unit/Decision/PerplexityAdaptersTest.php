@@ -29,6 +29,7 @@ it('renders the Perplexity System One body for the decisions endpoint', function
             'Authorization' => 'Bearer synthetic-test-key',
             'Content-Type' => 'application/json',
             'Accept' => 'application/json',
+            'X-Pplx-Integration' => 'instructor-php',
         ])
         ->and($body['model'])->toBe('pplx-decider-v1-27b')
         ->and($body['state'])->toBe('Checkout has been failing for every customer for the last hour.')
