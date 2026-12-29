@@ -25,7 +25,7 @@ SimpleTool (abstract)
         |
         +-- ContextAwareTool (abstract)
               Adds withToolCall() / $this->toolCall
-// @doctest id="29d0"
+// @doctest id="d2e3"
 ```
 
 | Class | What it adds | When to use |
@@ -99,7 +99,7 @@ final class AuditingTool extends ContextAwareTool
         )->toArray());
     }
 }
-// @doctest id="ebd5"
+// @doctest id="50b4"
 ```
 
 ### Key Differences from BaseTool
@@ -162,7 +162,7 @@ final class EchoTool extends SimpleTool
         )->toArray());
     }
 }
-// @doctest id="c5a1"
+// @doctest id="a426"
 ```
 
 ### The Result Wrapper
@@ -184,7 +184,7 @@ public function __invoke(mixed ...$args): string
     }
     return file_get_contents($path);
 }
-// @doctest id="aaf3"
+// @doctest id="88e6"
 ```
 
 The LLM receives the error message and can decide whether to retry with different arguments or take a different approach entirely.
@@ -211,7 +211,7 @@ public function __invoke(mixed ...$args): string
     }
     return "Processed: {$input}";
 }
-// @doctest id="1d49"
+// @doctest id="fe42"
 ```
 
 <a name="state-aware-tool"></a>
@@ -251,7 +251,7 @@ final class StepCounterTool extends StateAwareTool
         )->toArray());
     }
 }
-// @doctest id="13a0"
+// @doctest id="67c8"
 ```
 
 <a name="reflective-schema-tool"></a>
@@ -293,7 +293,7 @@ $descriptor = new ToolDescriptor(
         ],
     ],
 );
-// @doctest id="6b4c"
+// @doctest id="5623"
 ```
 
 The `metadata` and `instructions` arrays are merged with default values at read time:
@@ -340,7 +340,7 @@ final readonly class SearchToolDescriptor extends ToolDescriptor
         );
     }
 }
-// @doctest id="e1bf"
+// @doctest id="c2cf"
 ```
 
 Then pass the descriptor to your tool's constructor:
@@ -355,7 +355,7 @@ final class SearchTool extends SimpleTool
 
     // ... __invoke() and toToolSchema()
 }
-// @doctest id="21d8"
+// @doctest id="5940"
 ```
 
 This pattern keeps tool runtime logic clean and makes documentation reusable across tools that share the same descriptor structure.
@@ -389,7 +389,7 @@ $registry->register($searchTool);
 $registry->registerFactory('heavy_tool', function () {
     return new HeavyTool(); // Only created when first needed
 });
-// @doctest id="91d1"
+// @doctest id="369a"
 ```
 
 ### Querying the Registry
@@ -400,7 +400,7 @@ $registry->get('search');         // ToolInterface (resolves factory on first ca
 $registry->names();               // ['search', 'heavy_tool']
 $registry->count();               // 2
 $registry->all();                 // Resolves all factories, returns keyed array
-// @doctest id="80c0"
+// @doctest id="3b5e"
 ```
 
 When you call `get()` on a factory-registered tool, the factory is invoked once and the resulting instance is cached for subsequent calls. This makes `ToolRegistry` suitable for tools that are expensive to construct or that depend on runtime context.
@@ -429,7 +429,7 @@ $registry->register($fileTool);
 
 $toolsTool = new ToolsTool($registry);
 // Now add $toolsTool to the agent's Tools collection
-// @doctest id="fd1d"
+// @doctest id="e383"
 ```
 
 <a name="deferred-tools"></a>
@@ -460,7 +460,7 @@ final class SubagentToolProvider implements CanProvideDeferredTools
         );
     }
 }
-// @doctest id="364e"
+// @doctest id="28e5"
 ```
 
 The `DeferredToolContext` gives providers access to three things:
@@ -489,7 +489,7 @@ $loop = AgentBuilder::base()
         }
     ))
     ->build();
-// @doctest id="74ef"
+// @doctest id="3163"
 ```
 
 The factory callable receives the same three arguments that `DeferredToolContext` provides. The returned `ToolInterface` is wrapped in a `Tools` collection and merged into the agent's tool set.
@@ -541,7 +541,7 @@ class SearchTool extends BaseTool
         )->toArray());
     }
 }
-// @doctest id="e00f"
+// @doctest id="8952"
 ```
 
 The resulting array follows the OpenAI function-calling format:
@@ -559,7 +559,7 @@ The resulting array follows the OpenAI function-calling format:
         ],
     ],
 ]
-// @doctest id="45c5"
+// @doctest id="93f8"
 ```
 
 <a name="parameter-extraction"></a>
@@ -569,7 +569,7 @@ The `arg()` method (from the `HasArgs` trait) resolves a parameter from the argu
 
 ```php
 $value = $this->arg($args, $name, $position, $default);
-// @doctest id="6db4"
+// @doctest id="a082"
 ```
 
 1. **Named key** -- checks `$args[$name]` (the typical case when the LLM passes an associative array)
@@ -585,7 +585,7 @@ $limit = (int) $this->arg($args, 'limit', 1, 10);
 
 // Extract 'verbose' by name, or position 2, or default to false
 $verbose = (bool) $this->arg($args, 'verbose', 2, false);
-// @doctest id="3f23"
+// @doctest id="d371"
 ```
 
 Always cast the return value to the expected type, since the LLM may pass values as strings even for numeric parameters.
@@ -651,7 +651,7 @@ final class CustomTool implements ToolInterface
         return 'Result: ' . ($args['input'] ?? '');
     }
 }
-// @doctest id="8c32"
+// @doctest id="74f9"
 ```
 
 If your custom tool needs state or tool call injection, also implement `CanAccessAgentState` and/or `CanAccessToolCall`. The framework checks for these interfaces during tool preparation and calls the appropriate `with*()` methods.
@@ -712,7 +712,7 @@ final class BashTool extends SimpleTool
         )->toArray());
     }
 }
-// @doctest id="1255"
+// @doctest id="4157"
 ```
 
 This structure separates concerns cleanly: the descriptor owns documentation, the tool class owns behavior, and the schema is explicit.
