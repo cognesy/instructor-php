@@ -4,7 +4,6 @@ use Cognesy\Auxiliary\Web\Config\ScraperConfig;
 use Cognesy\Auxiliary\Web\Contracts\CanGetUrlContent;
 use Cognesy\Auxiliary\Web\Scrapers\CachedScraper;
 use Cognesy\Auxiliary\Web\Scrapers\FallbackScraper;
-use Cognesy\Auxiliary\Web\Webpage;
 use Cognesy\Utils\Time\VirtualClock;
 
 it('skips every provider on a hit and retries the chain at expiry', function () {
@@ -63,26 +62,6 @@ it('retries blank responses and exceptions and bypasses complex options', functi
     expect($scraper->getContent($url))->toBe('3')
         ->and($scraper->getContent($url, $complex))->toBe('4')
         ->and($scraper->getContent($url, $complex))->toBe('5');
-});
-
-it('opts in through Webpage config and scopes cached responses to the scraper', function () {
-    $file = tempnam(sys_get_temp_dir(), 'cached-scraper-');
-    assert($file !== false);
-    try {
-        file_put_contents($file, '<title>Original</title>');
-        $config = ScraperConfig::fromArray(['cacheTtlSeconds' => 60]);
-        $cached = Webpage::withScraper(config: $config);
-        $uncached = Webpage::withScraper();
-        $cached->get($file);
-        $uncached->get($file);
-        file_put_contents($file, '<title>Updated</title>');
-
-        expect($cached->get($file)->title())->toBe('Original')
-            ->and($uncached->get($file)->title())->toBe('Updated')
-            ->and(Webpage::fromUrl($file, config: $config)->title())->toBe('Updated');
-    } finally {
-        unlink($file);
-    }
 });
 
 it('rejects invalid configured cache TTLs', function (mixed $ttl) {

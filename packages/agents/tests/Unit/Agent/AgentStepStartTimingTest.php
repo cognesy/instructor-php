@@ -43,14 +43,24 @@ it('records step timing data on completed steps', function () {
         ->and($completedAtFloat)->toBeGreaterThanOrEqual($startedAtFloat);
 });
 
-it('includes driver waits in every completed step', function () {
+/** Reads the clock, then waits for it to tick so that any later reading is strictly greater. */
+function clockReadingBeforeNextTick(): float {
+    $reading = (float) (new DateTimeImmutable())->format('U.u');
+    while ((float) (new DateTimeImmutable())->format('U.u') <= $reading) {
+        continue;
+    }
+    return $reading;
+}
+
+it('starts timing every completed step before its driver runs', function () {
     $driver = new class implements CanUseTools {
-        public int $calls = 0;
+        /** @var list<float> */
+        public array $enteredAt = [];
 
         public function useTools(AgentState $state): AgentState {
-            usleep(20_000);
+            $this->enteredAt[] = clockReadingBeforeNextTick();
             $state = $state->withCurrentStep(AgentStep::empty());
-            return match (++$this->calls) {
+            return match (count($this->enteredAt)) {
                 1 => $state->withExecutionContinued(),
                 default => $state,
             };
@@ -60,16 +70,19 @@ it('includes driver waits in every completed step', function () {
     $final = $agent->execute(AgentState::empty());
 
     expect($final->stepExecutions()->count())->toBe(2);
-    foreach ($final->stepExecutions()->all() as $step) {
-        expect($step->duration())->toBeGreaterThanOrEqual(0.020);
+    foreach ($final->stepExecutions()->all() as $index => $step) {
+        expect((float) $step->startedAt()->format('U.u'))->toBeLessThanOrEqual($driver->enteredAt[$index])
+            ->and((float) $step->completedAt()->format('U.u'))->toBeGreaterThan($driver->enteredAt[$index]);
     }
     expect($final->withExecutionCompleted()->stepExecutions()->count())->toBe(2);
 });
 
-it('includes a failed driver wait exactly once', function () {
+it('includes a failed driver call exactly once', function () {
     $driver = new class implements CanUseTools {
+        public float $enteredAt = 0.0;
+
         public function useTools(AgentState $state): AgentState {
-            usleep(20_000);
+            $this->enteredAt = clockReadingBeforeNextTick();
             throw new RuntimeException('inference failed');
         }
     };
@@ -77,14 +90,16 @@ it('includes a failed driver wait exactly once', function () {
     $final = $agent->execute(AgentState::empty());
 
     expect($final->stepExecutions()->count())->toBe(1)
-        ->and($final->lastStepDuration())->toBeGreaterThanOrEqual(0.020)
+        ->and((float) $final->lastStepStartedAt()?->format('U.u'))->toBeLessThanOrEqual($driver->enteredAt)
+        ->and((float) $final->lastStepCompletedAt()?->format('U.u'))->toBeGreaterThan($driver->enteredAt)
         ->and($final->status())->toBe(ExecutionStatus::Failed)
         ->and($final->withExecutionCompleted()->stepExecutions()->count())->toBe(1);
 });
 
-it('includes tool waits in the recorded step', function (bool $fails) {
-    $tool = new FakeTool('wait', 'Controlled wait', function () use ($fails): string {
-        usleep(20_000);
+it('includes tool calls in the recorded step', function (bool $fails) {
+    $calledAt = 0.0;
+    $tool = new FakeTool('wait', 'Controlled call', function () use ($fails, &$calledAt): string {
+        $calledAt = clockReadingBeforeNextTick();
         if ($fails) {
             throw new RuntimeException('tool failed');
         }
@@ -100,7 +115,8 @@ it('includes tool waits in the recorded step', function (bool $fails) {
     $final = $agent->execute(AgentState::empty());
     $steps = $final->stepExecutions()->all();
 
-    expect($steps[0]->duration())->toBeGreaterThanOrEqual(0.020)
+    expect((float) $steps[0]->startedAt()->format('U.u'))->toBeLessThanOrEqual($calledAt)
+        ->and((float) $steps[0]->completedAt()->format('U.u'))->toBeGreaterThan($calledAt)
         ->and($final->withExecutionCompleted()->stepExecutions()->count())->toBe(count($steps));
 })->with([false, true]);
 
