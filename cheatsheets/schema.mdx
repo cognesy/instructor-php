@@ -132,16 +132,16 @@ Notes:
 <?php
 use Symfony\Component\TypeInfo\Type;
 
-$profile = $factory->fromType(Type::object(Profile::class), 'profile');
-$ids = $factory->fromType(Type::list(Type::int()), 'ids');
+$profile = $factory->schemaForType(Type::object(Profile::class), 'profile');
+$ids = $factory->schemaForType(Type::list(Type::int()), 'ids');
 ```
 
-Full signature: `fromType(Type $type, string $name = '', string $description = '', bool $hasDefaultValue = false, mixed $defaultValue = null): Schema`
+Full signature: `schemaForType(Type $type, string $name = '', string $description = '', bool $hasDefaultValue = false, mixed $defaultValue = null): Schema`
 
 ### From reflection helpers
 
-- `fromClassInfo(ClassInfo $classInfo): ObjectSchema`
-- `fromPropertyInfo(PropertyInfo $propertyInfo): Schema`
+- `schemaForClassInfo(ClassInfo $classInfo): ObjectSchema`
+- `schemaForPropertyInfo(PropertyInfo $propertyInfo): Schema`
 
 ### Low-level property schema
 
@@ -153,10 +153,12 @@ Full signature: `fromType(Type $type, string $name = '', string $description = '
 <?php
 use Cognesy\Schema\SchemaFactory;
 
-$named = SchemaFactory::withMetadata($schema, name: 'payload', description: 'Payload data');
+$named = SchemaFactory::copyWithMetadata($schema, name: 'payload', description: 'Payload data');
 ```
 
-Static method: `withMetadata(Schema $schema, ?string $name = null, ?string $description = null): Schema`
+Static method: `copyWithMetadata(Schema $schema, ?string $name = null, ?string $description = null): Schema`
+
+`withMetadata()`, `fromType()`, `fromClassInfo()`, and `fromPropertyInfo()` remain available for compatibility. The three instance methods still support existing subclass overrides when called through their new names.
 
 ### Parse / render JSON Schema
 

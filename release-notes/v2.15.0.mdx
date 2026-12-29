@@ -1,0 +1,139 @@
+v2.15.0 makes token usage and cost reporting match what providers actually bill, delivers streamed
+tokens sooner, and adds mid-stream cancellation. It also adds SubQ to Polyglot, and fallback,
+caching, usage tracking, and Context.dev support to the web scrapers.
+
+## Token Usage and Cost
+
+### Each token is counted once
+
+OpenAI-style APIs include cached tokens in the prompt count and reasoning tokens in the completion
+count. Polyglot reported those parts separately without subtracting them, so `usage()->total()` and
+calculated costs were too high. The categories in `InferenceUsage` no longer overlap, and `total()`
+matches the total reported by the provider. Providers that report reasoning outside the completion
+count, such as xAI, are recognized from the response's own total.
+
+### Gemini thinking tokens
+
+Gemini thinking tokens are now reported as `reasoningTokens`. They were previously missing from
+usage and cost.
+
+### Reasoning is priced as output
+
+When a pricing record has no explicit reasoning price, `InferencePricing` now uses the output price.
+It previously used the input price, which made reasoning look cheaper than it is.
+
+### Usage reports across attempts
+
+`PendingInference::usageReport()` returns the counters reported across all completed attempts,
+including earlier retries that `response()` does not cover. `InferenceUsage::observation()` tells
+apart a counter the provider reported as zero from one it did not report. See the
+[Polyglot upgrade guide](https://docs.instructorphp.com/packages/polyglot/upgrade).
+
+## Streaming
+
+### Anthropic thinking text
+
+Streamed Anthropic thinking text is no longer lost. It arrives through `reasoningDelta()`, is
+available on the final message, and is sent back complete on the next turn.
+
+### Lower latency
+
+Streamed deltas are delivered as soon as they arrive. Polyglot previously held each delta until the
+next provider event, and the curl driver could wait up to 100 ms before passing on received data.
+`PartialInferenceDeltaCreated` events now also carry `toolCallDeltas`, so listeners can follow tool
+arguments as they stream.
+
+### Cancelling a request
+
+`InferenceRuntime::withCancellation()` accepts an `InferenceCancellationToken`. Cancellation is
+checked before a request is sent and between streamed deltas. It releases the stream and throws
+`InferenceCancelledException`, which is never retried.
+
+### Symfony idle timeouts
+
+The Symfony HTTP driver now fails a stream that exceeds a configured `idleTimeout`. It previously
+could end the stream as if it had completed, passing off a partial response as a full one.
+
+## Providers
+
+### SubQ
+
+Polyglot adds [SubQ](https://subq.ai) through three presets:
+
+- `subq` for Savant Chat Completions
+- `subq-responses` for the Savant Responses API
+- `subq` for Snap decisions with the Decision API
+
+Set `SUBQ_API_KEY` to use them.
+
+### OpenAI strict schemas and Responses tools
+
+Strict JSON Schema requests to OpenAI and Azure now mark every property as required and express
+optional fields as nullable. Optional values come back as `null` instead of being invented. The
+Responses drivers now send function tools in the format OpenAI accepts.
+
+### Perplexity attribution
+
+Requests to `api.perplexity.ai` now include an `X-Pplx-Integration: instructor-php` header.
+
+## Retries in Async Applications
+
+Retry waits can now suspend a fiber instead of blocking the worker:
+
+- `InferenceRuntime::withRetryDelay()` and `EmbeddingsRuntime::withRetryDelay()` accept a
+  `CanDelayRetries` implementation.
+- `RetryMiddleware` accepts a `delay` callable that receives milliseconds.
+
+An exception thrown by the wait stops further attempts, so a host can cancel a pending retry. The
+default is still a synchronous sleep, and no async library is required.
+
+## Web Scraping
+
+- **Context.dev:** a new optional scraper. Select it with `Scraper::fromDriver('context')` and set
+  `CONTEXT_DEV_API_KEY`.
+- **Fallbacks:** `fallbackScrapers` on `ScraperConfig` tries other providers in order when the first
+  one fails or returns nothing.
+- **Caching:** `cacheTtlSeconds` keeps successful results in memory for one scraper instance.
+- **Usage:** `ScrapeUsage` collects attempts, reported credits, and cache hits by provider.
+- **Fixes:** Firecrawl now uses its v2 API, and Jina Reader sends its API key correctly.
+
+## Agents, Tell, and Schema
+
+- Agent step durations now include the time spent waiting for the model and tools.
+- Checkpoints keep microsecond timestamps and restore tool results with their original values.
+- Stop signals keep their original reason, context, and source when raised through an exception.
+- `ToolCallingDriver::withModelCatalog()` attaches model profiles, so typed reasoning settings work
+  in agents.
+- Tell uses the OpenAI Responses API when a model cannot combine reasoning with tools in Chat
+  Completions, and `--reasoning-effort` now reaches the provider.
+- `SchemaFactory` adds `schemaForType()`, `schemaForClassInfo()`, `schemaForPropertyInfo()`, and
+  `copyWithMetadata()`. The original method names keep working.
+- `cognesy/instructor-experimental` can be autoloaded again when installed on its own.
+
+## Upgrade Notes
+
+- **Usage numbers change.** For OpenAI-style providers, `inputTokens` no longer includes cached
+  tokens and `outputTokens` no longer includes reasoning tokens. If you stored these values or added
+  the categories yourself, expect lower and more accurate numbers. To get the provider's prompt
+  count, add `inputTokens` and `cacheReadTokens`. To get its completion count, add `outputTokens`
+  and `reasoningTokens`.
+- **Costs change.** Set an explicit reasoning price if you relied on the previous default.
+- **Symfony streams respect `idleTimeout`.** If you set it on the HTTP client and your models pause
+  for a long time between tokens, raise it. The default of `-1` sets no practical limit.
+- **`AgentState::executionContinuation()` always returns an `ExecutionContinuation`.** Null checks
+  on it can be removed.
+
+## Contributors
+
+Thank you to everyone who contributed to this release:
+
+- [@abhishekacharya200](https://github.com/abhishekacharya200) for Gemini thinking tokens
+  ([#152](https://github.com/cognesy/instructor-php/pull/152))
+- [@SandipBuildsAI](https://github.com/SandipBuildsAI) for streamed Anthropic thinking text
+  ([#151](https://github.com/cognesy/instructor-php/pull/151))
+- [@mrmps](https://github.com/mrmps) for the Context.dev scraper
+  ([#150](https://github.com/cognesy/instructor-php/pull/150))
+- [@qirh](https://github.com/qirh) for Perplexity attribution
+  ([#144](https://github.com/cognesy/instructor-php/pull/144))
+- [@ChetanChekuri](https://github.com/ChetanChekuri) for the README fix
+  ([#142](https://github.com/cognesy/instructor-php/pull/142))

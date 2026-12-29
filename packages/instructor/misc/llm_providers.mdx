@@ -17,7 +17,7 @@ $so = StructuredOutput::using('anthropic');
 $so = StructuredOutput::fromConfig(
     LLMConfig::fromPreset('openai')
 );
-// @doctest id="5301"
+// @doctest id="1eec"
 ```
 
 Presets are YAML files stored in the `config/llm/presets` directory. Each file defines the API
@@ -57,6 +57,8 @@ The following providers have built-in presets:
 | Perplexity | `perplexity` |
 | Qwen | `qwen` |
 | SambaNova | `sambanova` |
+| SubQ | `subq` |
+| SubQ Responses | `subq-responses` |
 | Together | `together` |
 | xAI | `xai` |
 
@@ -82,5 +84,5 @@ $result = StructuredOutput::fromConfig($config)
         responseModel: MyModel::class,
     )
     ->get();
-// @doctest id="37df"
+// @doctest id="8621"
 ```

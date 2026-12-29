@@ -27,7 +27,7 @@ $embedding = EmbeddingModels::discover()
     ->find('openai', 'text-embedding-3-small');
 $decision = DecisionModels::discover()
     ->find('typesafe', 'jev-1.13.0');
-// @doctest id="ed69"
+// @doctest id="8882"
 ```
 
 This is also a clean configuration cutover. Remove `dimensions`, the
@@ -45,7 +45,7 @@ $runtime = EmbeddingsRuntime::fromConfig(
     $config,
     models: EmbeddingModels::discover(),
 );
-// @doctest id="994e"
+// @doctest id="7016"
 ```
 
 Without `models:`, embedding requests perform no catalog I/O or catalog-based
@@ -100,7 +100,7 @@ $reasoning = ModelCatalog::discover()
     ->find($driver, $model)
     ->capabilities
     ->reasoning;
-// @doctest id="f3f7"
+// @doctest id="d000"
 ```
 
 Typed reasoning does not require a catalog merely to be requested. Missing or unknown facts make no
@@ -128,7 +128,7 @@ extends `BaseInferenceRequestDriver`:
 
 ```php
 final class MyDriver extends BaseInferenceRequestDriver { /* override one method */ }
-// @doctest id="4dae"
+// @doctest id="fd70"
 ```
 
 `LLMConfig::fromArray()` hydrates the fields owned by `LLMConfig` and ignores unrelated input
@@ -175,7 +175,7 @@ $registry = InferenceDriverRegistry::default()->withDriver(
         driverClass: MyDriver::class,
     ),
 );
-// @doctest id="992c"
+// @doctest id="b938"
 ```
 
 If you only changed the wire format, no subclass is needed — pass your own `bodyFormat`,
@@ -227,7 +227,7 @@ updated together with the v2.7 package upgrade.
 - public function handle(EmbeddingsRequest $request): HttpResponse;
 - public function fromData(array $data): ?EmbeddingsResponse;
 + public function handle(EmbeddingsRequest $request): EmbeddingsResponse;
-// @doctest id="d3b3"
+// @doctest id="0a5e"
 ```
 
 Move HTTP response decoding and adaptation into `handle()`. The separate `fromData()` method
@@ -266,7 +266,7 @@ $data = $inference
         mode: $oldMode,
     )
     ->asJsonData();
-// @doctest id="1c24"
+// @doctest id="3e47"
 ```
 
 ## After
@@ -282,7 +282,7 @@ $data = Inference::using('openai')
     ->withMessages(Messages::fromString('Return JSON.'))
     ->withResponseFormat(new ResponseFormat(type: 'json_object'))
     ->asJsonData();
-// @doctest id="6d90"
+// @doctest id="3e22"
 ```
 
 Markdown-JSON fallback is no longer a Polyglot concern.
@@ -295,7 +295,7 @@ Update old streaming code like this:
 - replace partial-response iteration with `stream()->deltas()`
 - assemble final raw output with `final()`
 - move partial structured parsing to Instructor or your own delta accumulator
-## Unreleased: attempt usage snapshots
+## 2.15: Attempt Usage Snapshots
 
 `PendingInference::usageReport()` returns a bounded accounting snapshot without
 triggering inference. It exposes `startedAttempts`, `completedResponses`,
@@ -312,3 +312,14 @@ Read `observation->toArray()` for reported counters; absent keys are unknown.
 
 The attempt-list usage reducer now preserves observations from its first actual
 attempt instead of treating its initial zero accumulator as unreported usage.
+
+## 2.15: Usage Categories No Longer Overlap
+
+For OpenAI-style providers, `InferenceUsage::$inputTokens` no longer includes cached tokens and
+`$outputTokens` no longer includes reasoning tokens. `total()` now matches the provider's total.
+
+- provider prompt tokens: `inputTokens + cacheReadTokens`
+- provider completion tokens: `outputTokens + reasoningTokens`
+
+`InferencePricing` now defaults the reasoning price to the output price instead of the input price.
+Set `reasoning` explicitly if your provider bills it at another rate.
