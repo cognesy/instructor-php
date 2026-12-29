@@ -29,6 +29,37 @@ it('streams partial responses and assembles final content (Anthropic SSE)', func
     expect($final->message()->content()->toString())->toBe('Hello');
 });
 
+it('streams thinking deltas as reasoning content (Anthropic SSE)', function (): void {
+    $mock = new MockHttpDriver();
+    $mock->on()
+        ->post('https://api.anthropic.com/v1/messages')
+        ->withStream(true)
+        ->replySSEFromJson([
+            ['type' => 'content_block_start', 'index' => 0, 'content_block' => ['type' => 'thinking', 'thinking' => '', 'signature' => '']],
+            ['type' => 'content_block_delta', 'index' => 0, 'delta' => ['type' => 'thinking_delta', 'thinking' => 'Need ']],
+            ['type' => 'content_block_delta', 'index' => 0, 'delta' => ['type' => 'thinking_delta', 'thinking' => 'a greeting.']],
+            ['type' => 'content_block_delta', 'index' => 0, 'delta' => ['type' => 'signature_delta', 'signature' => 'sig']],
+            ['type' => 'content_block_start', 'index' => 1, 'content_block' => ['type' => 'text', 'text' => '']],
+            ['type' => 'content_block_delta', 'index' => 1, 'delta' => ['type' => 'text_delta', 'text' => 'Hello']],
+            'event: message_stop',
+        ], addDone: false);
+    $http = (new HttpClientBuilder())->withDriver($mock)->create();
+
+    $stream = Inference::fromRuntime(\Cognesy\Polyglot\Inference\InferenceRuntime::fromConfig(\Cognesy\Polyglot\Tests\Support\TestConfig::llm('anthropic'), httpClient: $http))
+        ->withMessages(\Cognesy\Messages\Messages::fromString('Greet'))
+        ->withStreaming(true)
+        ->stream();
+
+    $reasoning = '';
+    foreach ($stream->deltas() as $delta) {
+        $reasoning .= $delta->messageChunks->reasoningDelta();
+    }
+
+    expect($reasoning)->toBe('Need a greeting.')
+        ->and($stream->final()->message()->reasoningContent())->toBe('Need a greeting.')
+        ->and($stream->final()->message()->content()->toString())->toBe('Hello');
+});
+
 it('correctly accumulates cumulative token usage in streaming (regression test)', function () {
     $mock = new MockHttpDriver();
     $mock->on()
