@@ -178,3 +178,6 @@ research/
 # local tool state
 /.cloudflare/
 /.wb/
+
+# Beads gate lock (runtime artifact)
+.beads.gate.lock
