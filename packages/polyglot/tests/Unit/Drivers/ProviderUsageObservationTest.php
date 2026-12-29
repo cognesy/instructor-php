@@ -19,14 +19,14 @@ it('retains explicit input zero without claiming missing output or detail counte
     [new Drivers\CohereV2\CohereV2UsageFormat(), ['delta' => ['usage' => ['billed_units' => ['input_tokens' => 0]]]]],
 ]);
 
-it('preserves cache and reasoning observations independently of SDK totals', function () {
+it('reports cache and reasoning observations apart from the totals that include them', function () {
     $usage = (new Drivers\OpenAI\OpenAIUsageFormat())->fromData(['usage' => [
         'prompt_tokens' => 100, 'completion_tokens' => 50,
         'prompt_tokens_details' => ['cached_tokens' => 20],
         'completion_tokens_details' => ['reasoning_tokens' => 10],
     ]]);
     expect($usage->observation()->toArray())->toBe([
-        'inputTokens' => 100, 'outputTokens' => 50, 'cacheReadTokens' => 20, 'reasoningTokens' => 10,
+        'inputTokens' => 80, 'outputTokens' => 40, 'cacheReadTokens' => 20, 'reasoningTokens' => 10,
     ]);
 });
 

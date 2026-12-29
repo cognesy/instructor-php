@@ -261,8 +261,8 @@ The `InferenceUsage` object tracks token consumption across several categories:
 ```php
 $usage = $response->usage();
 
-$usage->inputTokens;       // int -- prompt tokens
-$usage->outputTokens;      // int -- completion tokens
+$usage->inputTokens;       // int -- prompt tokens, excluding reported cached tokens
+$usage->outputTokens;      // int -- completion tokens, excluding reported reasoning tokens
 $usage->cacheWriteTokens;  // int -- tokens written to cache when reported by provider
 $usage->cacheReadTokens;   // int -- tokens read from cache when reported by provider
 $usage->reasoningTokens;   // int -- tokens used for reasoning
@@ -299,6 +299,10 @@ $cost->breakdown;      // array -- per-category breakdown
 $cost->toString();     // string representation
 $cost->toArray();      // array representation
 ```
+
+Cache prices default to the input price and the reasoning price defaults to the
+output price. Set `cacheReadPerMToken`, `cacheWritePerMToken` or
+`reasoningPerMToken` when the provider charges a different rate.
 
 ### Accumulation
 
