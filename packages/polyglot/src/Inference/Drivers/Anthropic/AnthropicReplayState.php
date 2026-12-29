@@ -67,7 +67,7 @@ final class AnthropicReplayState
     {
         return isset($data['content_block'])
             || isset($data['delta']['text'])
-            || isset($data['delta']['thinking_delta'])
+            || isset($data['delta']['thinking'])
             || isset($data['delta']['partial_json'])
             || isset($data['delta']['signature']);
     }

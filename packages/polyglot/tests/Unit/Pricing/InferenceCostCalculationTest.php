@@ -31,7 +31,7 @@ describe('InferencePricing', function () {
             ->and($pricing->outputPerMToken)->toBe(15.0);
     });
 
-    it('defaults cache and reasoning to input price', function () {
+    it('defaults cache to input price and reasoning to output price', function () {
         $pricing = InferencePricing::fromArray([
             'input' => 3.0,
             'output' => 15.0,
@@ -39,7 +39,7 @@ describe('InferencePricing', function () {
 
         expect($pricing->cacheReadPerMToken)->toBe(3.0)
             ->and($pricing->cacheWritePerMToken)->toBe(3.0)
-            ->and($pricing->reasoningPerMToken)->toBe(3.0);
+            ->and($pricing->reasoningPerMToken)->toBe(15.0);
     });
 
     it('returns empty pricing with none()', function () {
@@ -65,7 +65,7 @@ describe('InferencePricing', function () {
             'output' => 15.0,
             'cacheRead' => 3.0,
             'cacheWrite' => 3.0,
-            'reasoning' => 3.0,
+            'reasoning' => 15.0,
         ]);
     });
 
@@ -152,6 +152,13 @@ describe('Inference FlatRateCostCalculator', function () {
 
         // input: 3.0, output: 3.0, reasoning: 48.0 = 54.0
         expect($cost->total)->toBe(54.0);
+    });
+
+    it('charges reasoning at the output price when no reasoning price is set', function (): void {
+        $usage = new InferenceUsage(inputTokens: 1_000_000, outputTokens: 1_000_000, reasoningTokens: 1_000_000);
+        $pricing = InferencePricing::fromArray(['input' => 1.0, 'output' => 10.0]);
+
+        expect((new FlatRateCostCalculator())->calculate($usage, $pricing)->total)->toBe(21.0);
     });
 
     it('returns zero cost with no usage', function () {

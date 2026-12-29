@@ -4,6 +4,11 @@ namespace Cognesy\Polyglot\Inference\Data;
 
 use Cognesy\Utils\Profiler\TracksObjectCreation;
 
+/**
+ * Token counts by category. Categories do not overlap: a token is counted in exactly one,
+ * so their sum is the total. Usage formats take cached and reasoning tokens out of provider
+ * totals that include them.
+ */
 class InferenceUsage
 {
     use TracksObjectCreation;

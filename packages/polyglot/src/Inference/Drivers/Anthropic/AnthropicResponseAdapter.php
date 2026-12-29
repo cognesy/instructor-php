@@ -201,7 +201,7 @@ class AnthropicResponseAdapter implements CanTranslateInferenceResponse
         if ($text !== '') {
             $chunks = $chunks->add(AssistantMessageChunk::textDelta($blockIndex, $text));
         }
-        $reasoning = (string) ($data['delta']['thinking_delta'] ?? '');
+        $reasoning = (string) ($data['delta']['thinking'] ?? '');
         if ($reasoning !== '') {
             $chunks = $chunks->add(AssistantMessageChunk::reasoningDelta($blockIndex, $reasoning));
         }

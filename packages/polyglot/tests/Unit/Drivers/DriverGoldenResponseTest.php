@@ -210,10 +210,10 @@ it('keeps the response-side wiring of the four providers that do not use the Ope
     $snapshot = driverGoldenResponseSnapshot();
     $openai = $snapshot['openai']['discriminating'];
 
-    // Groq prefers x_groq.usage (111/222) over usage (11/22). Nothing else does.
+    // Groq prefers x_groq.usage (111/222) over usage (11/22). Nothing else does; OpenAI's 11 includes 3 cached.
     expect($snapshot['groq']['discriminating']['usage']['input'])->toBe(111)
         ->and($snapshot['groq']['discriminating']['usage']['output'])->toBe(222)
-        ->and($openai['usage']['input'])->toBe(11);
+        ->and($openai['usage']['input'])->toBe(8);
 
     // Deepseek, Glm and Qwen wire the shared reasoning adapter; plain OpenAI leaves the field
     // empty. All three are asserted, not just Deepseek -- the other two were unpinned.
