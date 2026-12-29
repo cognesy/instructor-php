@@ -7,6 +7,7 @@ use Cognesy\Auxiliary\Web\Contracts\CanGetUrlContent;
 use Cognesy\Auxiliary\Web\Scrapers\BasicReader;
 use Cognesy\Auxiliary\Web\Scrapers\BrowsershotDriver;
 use Cognesy\Auxiliary\Web\Scrapers\CachedScraper;
+use Cognesy\Auxiliary\Web\Scrapers\ContextDevDriver;
 use Cognesy\Auxiliary\Web\Scrapers\FallbackScraper;
 use Cognesy\Auxiliary\Web\Scrapers\FirecrawlDriver;
 use Cognesy\Auxiliary\Web\Scrapers\JinaReaderDriver;
@@ -38,6 +39,7 @@ class Scraper
         $driver = match($scraper) {
             'none' => new BasicReader(),
             'browsershot' => new BrowsershotDriver(),
+            'context' => new ContextDevDriver($baseUrl, $apiKey, usage: $config->usage),
             'firecrawl' => new FirecrawlDriver($baseUrl, $apiKey, usage: $config->usage),
             'jinareader' => new JinaReaderDriver($baseUrl, $apiKey, usage: $config->usage),
             'scrapfly' => new ScrapFlyDriver($baseUrl, $apiKey, usage: $config->usage),

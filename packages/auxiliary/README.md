@@ -10,6 +10,10 @@ Examples:
 
 ## Web scraping
 
+Select `context` with `Scraper::fromDriver('context')` or `Webpage::fromUrl($url, 'context')`
+and set `CONTEXT_DEV_API_KEY` to use Context.dev for rendered HTML. Requests use
+your Context account credits; the default scraper remains unchanged.
+
 Set `fallbackScrapers` on `ScraperConfig` to try additional providers in order.
 Set `cacheTtlSeconds` to a positive number to cache nonblank responses in memory
 for one scraper instance. Reuse that scraper or `Webpage` instance for cache hits.
