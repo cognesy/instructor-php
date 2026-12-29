@@ -9,8 +9,8 @@ Polyglot's `Decision` operation family evaluates application state against a clo
 
 The domain and runtime contracts live in Polyglot, so callers depend on the
 stable Decision API rather than a provider-specific SDK. The bundled registry
-contains explicit `typesafe`, `classifier-dev`, `clef`, `fastino`, `jeff`, `laya`, `perplexity`, and `respan` drivers; none
-is an automatic fallback for another.
+contains explicit `typesafe`, `basal`, `classifier-dev`, `clef`, `fastino`, `jeff`, `laya`,
+`perplexity`, `respan`, and `subq` drivers; none is an automatic fallback for another.
 
 Use the rest of this section for the complete surface:
 
@@ -23,12 +23,15 @@ Use the rest of this section for the complete surface:
 | Provider | API boundary | Primitive semantics |
 | --- | --- | --- |
 | TypeSafe | System One | Native Choice, Noul, and Score |
+| Basal | Self-hosted System One | Native Choice, Noul, and Score; up to 255 options or levels |
 | classifier.dev | `items + dimensions` | Native Choice; projected Noul and Score |
 | Cloudflare Clef | System One on Workers AI | Native Choice, Noul, and Score |
 | Fastino GLiDE | System One (`/v1/systemone`) | Native Choice, Noul, and Score; up to 255 options or levels |
 | Jeff | Self-hosted System One | Native primitives; Score requires temperature 1 |
 | Laya | External Typed Decision Lab (`laya-v1`) | Native primitives plus typed action-head signals |
 | Perplexity | System One (`/v1/decisions`) | Native Choice, Noul, and Score |
+| RESPAN | Behavior scores (`/api/v1/scores`) | Native Noul only; Choice and Score are unsupported |
+| SubQ | System One (`/v1/systemone`) | Native Choice, Noul, and Score |
 
 These are contract facts, not quality or calibration claims. Read the provider
 page and evaluate the exact returned model before selecting a preset.

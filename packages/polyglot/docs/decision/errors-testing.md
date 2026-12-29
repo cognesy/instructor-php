@@ -72,12 +72,18 @@ The repository includes bounded, opt-in provider integration tests:
 
 ```bash
 POLYGLOT_TYPESAFE_LIVE=1 php vendor/bin/pest packages/polyglot/tests/Integration/TypesafeLiveTest.php
+POLYGLOT_BASAL_LIVE=1 php vendor/bin/pest packages/polyglot/tests/Integration/BasalLiveTest.php
 POLYGLOT_CLASSIFIER_DEV_LIVE=1 php vendor/bin/pest packages/polyglot/tests/Integration/ClassifierDevLiveTest.php
+POLYGLOT_CLEF_LIVE=1 php vendor/bin/pest packages/polyglot/tests/Integration/ClefLiveTest.php
+POLYGLOT_FASTINO_LIVE=1 php vendor/bin/pest packages/polyglot/tests/Integration/FastinoLiveTest.php
 POLYGLOT_JEFF_LIVE=1 php vendor/bin/pest packages/polyglot/tests/Integration/JeffLiveTest.php
 POLYGLOT_LAYA_LIVE=1 php vendor/bin/pest packages/polyglot/tests/Integration/LayaLiveTest.php
+POLYGLOT_PERPLEXITY_LIVE=1 php vendor/bin/pest packages/polyglot/tests/Integration/PerplexityLiveTest.php
+POLYGLOT_RESPAN_LIVE=1 php vendor/bin/pest packages/polyglot/tests/Integration/RespanLiveTest.php
 ```
 
-Each test is skipped unless explicitly enabled. TypeSafe requires its API key;
-classifier.dev may be keyless; Jeff and Laya require prestarted services. The
+Each test is skipped unless explicitly enabled. Hosted providers require
+their API key, except classifier.dev, which may be keyless; Basal, Jeff, and
+Laya require prestarted services. The
 tests verify bounded transport and contract behavior without claiming quality
 parity. Use the [provider evaluation](evaluation) workflow for labeled metrics.

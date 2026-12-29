@@ -223,7 +223,8 @@ registrations can vary per runtime.
 
 ### Decision Driver Registry
 
-The Decision registry bundles `typesafe`, `classifier-dev`, `jeff`, and `laya`. Custom drivers
+The Decision registry bundles `typesafe`, `basal`, `classifier-dev`, `clef`, `fastino`,
+`jeff`, `laya`, `perplexity`, `respan`, and `subq`. Custom drivers
 implement `CanProcessDecisionRequest` and may be registered as a class string
 or a factory receiving `DecisionConfig`, `CanSendHttpRequests`, and the event
 dispatcher. See

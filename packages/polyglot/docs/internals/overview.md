@@ -80,7 +80,8 @@ All inference drivers extend `BaseInferenceRequestDriver`, which provides the st
 
 Decision drivers use `DecisionRequestAdapter` and `DecisionResponseAdapter` to
 translate between the stable Decision domain and provider wire formats.
-TypeSafe, Jeff, and Laya use the System One shape, while classifier.dev uses its dimensions API.
+classifier.dev uses its dimensions API and RESPAN its behavior scores API; the
+other bundled Decision drivers use the System One shape.
 See [Configuration and runtime](../decision/runtime) for the registry contract.
 
 

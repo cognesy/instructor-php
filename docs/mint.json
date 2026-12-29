@@ -306,6 +306,7 @@
                         "packages/polyglot/decision/questions",
                         "packages/polyglot/decision/responses",
                         "packages/polyglot/decision/runtime",
+                        "packages/polyglot/decision/basal",
                         "packages/polyglot/decision/classifier-dev",
                         "packages/polyglot/decision/clef",
                         "packages/polyglot/decision/fastino",
@@ -313,6 +314,7 @@
                         "packages/polyglot/decision/laya",
                         "packages/polyglot/decision/perplexity",
                         "packages/polyglot/decision/respan",
+                        "packages/polyglot/decision/subq",
                         "packages/polyglot/decision/evaluation",
                         "packages/polyglot/decision/errors-testing"
                     ]

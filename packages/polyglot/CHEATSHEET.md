@@ -445,12 +445,15 @@ Bundled Decision presets are explicit:
 | Preset | Semantics |
 | --- | --- |
 | `typesafe` | Native Choice, Noul, and Score |
+| `basal` | Native Choice, Noul, and Score on a self-hosted Basal server |
 | `classifier-dev` | Native Choice; projected Noul and Score |
 | `clef`, `clef-flash` | Native Choice, Noul, and Score on Cloudflare Workers AI |
 | `fastino` | Native Choice, Noul, and Score via `fastino/GLiDE`; set a 300 s timeout |
 | `jeff` | Native primitives; Score requires `JEFF_TEMPERATURE=1` |
 | `laya` | Native primitives plus typed `modelActionProbability` signals |
 | `perplexity` | Native Choice, Noul, and Score via `pplx-decider-v1-27b` |
+| `respan` | Native Noul only |
+| `subq` | Native Choice, Noul, and Score via `subq-snap-1.3` |
 
 Provider compatibility does not imply equal quality or calibration. Run the
 fixed example corpus with
@@ -472,9 +475,10 @@ Deterministic test seams:
   - best for golden tests, request assertions, and provider-specific error-path coverage
 - `POLYGLOT_TYPESAFE_LIVE=1`
   - opts into the bounded TypeSafe integration smoke
-- `POLYGLOT_CLASSIFIER_DEV_LIVE=1`, `POLYGLOT_CLEF_LIVE=1`,
-  `POLYGLOT_FASTINO_LIVE=1`, `POLYGLOT_JEFF_LIVE=1`, `POLYGLOT_LAYA_LIVE=1`, and
-  `POLYGLOT_PERPLEXITY_LIVE=1`
+- `POLYGLOT_BASAL_LIVE=1`, `POLYGLOT_CLASSIFIER_DEV_LIVE=1`,
+  `POLYGLOT_CLEF_LIVE=1`, `POLYGLOT_FASTINO_LIVE=1`, `POLYGLOT_JEFF_LIVE=1`,
+  `POLYGLOT_LAYA_LIVE=1`, `POLYGLOT_PERPLEXITY_LIVE=1`, and
+  `POLYGLOT_RESPAN_LIVE=1`
   - opt into the corresponding bounded provider smoke
 - ordinary test runs remain offline and do not require credentials, Python,
   model weights, or special hardware

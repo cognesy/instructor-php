@@ -4,6 +4,7 @@ order:
   - questions
   - responses
   - runtime
+  - basal
   - classifier-dev
   - clef
   - fastino
@@ -11,5 +12,6 @@ order:
   - laya
   - perplexity
   - respan
+  - subq
   - evaluation
   - errors-testing

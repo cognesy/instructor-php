@@ -336,7 +336,8 @@ The full list is defined in `InferenceDriverRegistry::default()`.
 Bundled embeddings drivers include: `openai`, `azure`, `cohere`, `gemini`, `jina`, `mistral`,
 and `ollama`.
 
-The bundled Decision registry contains `typesafe`, `classifier-dev`, `jeff`, and `laya`. Decision drivers
+The bundled Decision registry contains `typesafe`, `basal`, `classifier-dev`, `clef`, `fastino`,
+`jeff`, `laya`, `perplexity`, `respan`, and `subq`. Decision drivers
 implement `CanProcessDecisionRequest` and are registered through
 `DecisionDriverRegistry`; see
 [Decision configuration and runtime](../decision/runtime#custom-drivers).

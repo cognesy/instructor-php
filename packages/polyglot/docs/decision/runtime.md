@@ -40,10 +40,13 @@ $config = DecisionConfig::fromPreset('typesafe')
     ->withOverrides(['model' => 'jev-latest']);
 ```
 
-Other bundled presets are `classifier-dev`, `jeff`, and `laya`. Each selects a
-distinct driver; none aliases TypeSafe or acts as an automatic fallback. See
-[classifier.dev](classifier-dev), [Jeff](jeff), and [Laya](laya) for their
-provider-specific environment, semantics, and service requirements.
+Other bundled presets are `basal`, `classifier-dev`, `clef`, `clef-flash`,
+`fastino`, `jeff`, `laya`, `perplexity`, `respan`, and `subq`. None aliases
+TypeSafe or acts as an automatic fallback. Each provider page covers its
+environment, semantics, and service requirements: [Basal](basal),
+[classifier.dev](classifier-dev), [Clef](clef), [Fastino](fastino),
+[Jeff](jeff), [Laya](laya), [Perplexity](perplexity), [RESPAN](respan), and
+[SubQ](subq).
 
 Every provider validates a non-empty driver/effective model and an HTTP(S)
 target whose endpoint starts with `/`. Authentication is provider-specific:

@@ -222,6 +222,20 @@ left out of the record.
 
 | Driver | Model | Record file | Request limit | State + question limit | Input | Output |
 | --- | --- | --- | --- | --- | --- | --- |
+| `basal` | `basal-3.0-mini` | `basal/basal-3.0-mini.yaml` | — | — | — | — |
+| `basal` | `basal-3.0-max` | `basal/basal-3.0-max.yaml` | — | — | — | — |
+| `basal` | `basal-omni-2.0-nano` | `basal/basal-omni-2.0-nano.yaml` | — | — | — | — |
+| `basal` | `basal-omni-2.0-mini` | `basal/basal-omni-2.0-mini.yaml` | — | — | — | — |
+| `basal` | `basal-omni-2.0-max` | `basal/basal-omni-2.0-max.yaml` | — | — | — | — |
+| `basal` | `basal-cortex-1.0-max` | `basal/basal-cortex-1.0-max.yaml` | — | — | — | — |
+| `basal` | `basal-cortex-1.0-max-compact` | `basal/basal-cortex-1.0-max-compact.yaml` | — | — | — | — |
+| `basal` | `basal-cortex-1.0-edge` | `basal/basal-cortex-1.0-edge.yaml` | — | — | — | — |
+| `basal` | `basal-cortex-1.0-expert` | `basal/basal-cortex-1.0-expert.yaml` | — | — | — | — |
+| `basal` | `basal-cortex-1.0-expert-compact` | `basal/basal-cortex-1.0-expert-compact.yaml` | — | — | — | — |
+| `basal` | `basal-cortex-1.0-expert-edge` | `basal/basal-cortex-1.0-expert-edge.yaml` | — | — | — | — |
+| `basal` | `basal-cortex-1.0-ultra` | `basal/basal-cortex-1.0-ultra.yaml` | — | — | — | — |
+| `basal` | `basal-cortex-1.0-ultra-compact` | `basal/basal-cortex-1.0-ultra-compact.yaml` | — | — | — | — |
+| `basal` | `basal-cortex-1.0-ultra-edge` | `basal/basal-cortex-1.0-ultra-edge.yaml` | — | — | — | — |
 | `classifier-dev` | `fast` | `classifier-dev/fast.yaml` | — | — | — | — |
 | `clef` | `clef` | `clef/clef.yaml` | 65,536 | — | 0.24 | 0 |
 | `clef` | `clef-flash` | `clef/clef-flash.yaml` | 65,536 | — | 0.09 | 0 |
@@ -233,11 +247,13 @@ left out of the record.
 | `perplexity` | `pplx-decider-v1-27b` | `perplexity/pplx-decider-v1-27b.yaml` | 262,143 | — | 0.04 | 0 |
 | `respan` | `span-01-free` | `respan/span-01-free.yaml` | — | — | 0 | 0 |
 | `respan` | `span-01-pro` | `respan/span-01-pro.yaml` | — | — | 0.02 | 0 |
+| `subq` | `subq-snap-1.3` | `subq/subq-snap-1.3.yaml` | 393,216 | — | 0 | 0 |
+| `subq` | `subq-snap-latest` | `subq/subq-snap-latest.yaml` | 393,216 | — | 0 | 0 |
 | `typesafe` | `jev-1.13.0` | `typesafe/jev-1.13.0.yaml` | 64,000 | 32,000 | 0.042 | 0 |
 | `typesafe` | `jev-latest` | `typesafe/jev-latest.yaml` | 64,000 | 32,000 | 0.042 | 0 |
 
-`jev-latest` is an independently reviewed snapshot, not a dynamic alias
-resolver. Fastino's limit is per rendered state plus one question; its
+`jev-latest` and `subq-snap-latest` are independently reviewed snapshots, not
+dynamic alias resolvers. Fastino's limit is per rendered state plus one question; its
 reported input usage sums internal passes, so no whole-request limit is
 recorded. Pin an exact
 returned model or self-hosted revision when stable planning facts matter.

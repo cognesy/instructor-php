@@ -18,9 +18,15 @@ The bundled model records declare how each primitive is produced:
 | Provider | Choice | Noul | Score | Deployment condition |
 | --- | --- | --- | --- | --- |
 | TypeSafe | Native | Native | Native | Evaluate the returned pinned Jev version, not only the requested alias |
+| Basal | Native | Native | Native | Evaluate the exact model, precision, and serving mode |
 | classifier.dev `fast` | Native | Projected | Projected | A complete scored distribution is required |
+| Cloudflare Clef | Native | Native | Native | Evaluate `clef` and `clef-flash` separately |
+| Fastino GLiDE | Native | Native | Native | Allow for cold starts when measuring latency |
 | Jeff | Native | Native | Native | Score requires a deployment verified at `JEFF_TEMPERATURE=1` |
 | Laya | Native | Native | Native | Evaluate the exact route, revision, backend, device, and precision |
+| Perplexity | Native | Native | Native | Identical requests can differ in the second decimal place |
+| RESPAN | Unsupported | Native | Unsupported | The example corpus below mixes primitives; use a Noul-only corpus |
+| SubQ | Native | Native | Native | Pin `subq-snap-1.3` rather than the `latest` alias |
 
 Do not combine native and projected results into one headline number. An
 uncatalogued route has `unknown` capabilities; that means Polyglot lacks a fact,
@@ -35,14 +41,15 @@ independently labeled application cases before drawing production conclusions.
 
 ```bash
 php examples/B06_Decisions/ProviderEvaluation/evaluate.php typesafe
+php examples/B06_Decisions/ProviderEvaluation/evaluate.php basal
 php examples/B06_Decisions/ProviderEvaluation/evaluate.php classifier-dev
 php examples/B06_Decisions/ProviderEvaluation/evaluate.php jeff
 php examples/B06_Decisions/ProviderEvaluation/evaluate.php laya
 ```
 
 Each command uses the named bundled preset and therefore the same environment
-variables as an ordinary Decision call. Self-hosted Jeff and Laya must already
-be running. Jeff Score evaluations are valid only after `/stats` reports
+variables as an ordinary Decision call. Self-hosted Basal, Jeff, and Laya must
+already be running. Jeff Score evaluations are valid only after `/stats` reports
 `temperature: 1.0`; record the other service facts alongside the JSON output.
 
 The report includes:
