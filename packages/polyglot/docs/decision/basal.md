@@ -11,8 +11,8 @@ and a family of open models (Apache-2.0) for typed decisions in Polish and
 English. It speaks the System One protocol and answers `noul`, `choice`, and
 `score` questions natively.
 
-The driver was added after Polyglot 2.15.0, so it needs a later version. PHP does
-not start Basal, download model weights, or choose a device.
+The driver requires Polyglot 2.16 or later. PHP does not start Basal, download
+model weights, or choose a device.
 
 ## Run the server
 

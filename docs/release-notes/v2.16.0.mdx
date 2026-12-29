@@ -1,0 +1,40 @@
+---
+title: 'v2.16.0'
+---
+
+v2.16.0 adds Basal to the Decision API, so you can run typed decisions in Polish and English on your
+own hardware.
+
+## Decision Models
+
+### Basal
+
+[Basal](https://github.com/rkinas/basal) is an open-source engine and a family of open models for
+typed decisions. The new `basal` driver connects Polyglot to a Basal server and supports Noul,
+Choice, and Score questions natively:
+
+```php
+$refund = Decision::using('basal')->with(
+    input: 'I was charged twice. Refund me.',
+    questions: Questions::of(new Noul('refund', 'Refund requested?')),
+)->get()->noul('refund')->probability();
+```
+
+Set `BASAL_API_URL` to your server's address, and `BASAL_API_KEY` if the server requires a key.
+Choice questions accept up to 255 options and Score questions up to 255 text levels.
+
+The model catalog has records for 14 Basal models: basal-3.0, basal-omni-2.0, and basal-cortex-1.0.
+
+A Basal server answers with the model it was started with, whatever model the request names. By
+default it also shortens input that does not fit its context. The
+[Basal guide](https://docs.instructorphp.com/packages/polyglot/decision/basal) covers both, along
+with server setup.
+
+## Documentation
+
+- SubQ decisions have [their own guide](https://docs.instructorphp.com/packages/polyglot/decision/subq).
+- The Polyglot docs and cheatsheet now list all ten decision providers.
+
+## Upgrade Notes
+
+There are no breaking changes. Existing presets and drivers work as before.
