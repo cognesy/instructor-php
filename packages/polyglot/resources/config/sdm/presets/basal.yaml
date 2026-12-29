@@ -1,0 +1,6 @@
+---
+driver: basal
+apiUrl: '${BASAL_API_URL}'
+apiKey: '${BASAL_API_KEY}'
+endpoint: '/v1/systemone'
+model: 'basal-3.0-mini'

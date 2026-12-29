@@ -1,0 +1,14 @@
+# Sources reviewed 2026-12-29:
+# https://github.com/rkinas/basal/blob/main/docs/API.md
+# https://huggingface.co/Remek/basal-omni-2.0-mini
+# Self-hosted: the context length depends on how basal-serve was started, and
+# GET /v1/capabilities reports it, so no limit is recorded here.
+schemaVersion: 1
+version: '2026-12-29'
+profile:
+  driver: basal
+  model: basal-omni-2.0-mini
+  capabilities:
+    choice: native
+    noul: native
+    score: native

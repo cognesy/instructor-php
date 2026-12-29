@@ -143,6 +143,27 @@ it('loads the Fastino GLiDE record from its encoded path with per-question limit
         ->and($cost?->total)->toEqualWithDelta(0.30, 0.0000001);
 });
 
+it('loads every Basal model with native primitives and no deployment-dependent facts', function (): void {
+    $catalog = ModelCatalog::discover();
+    $names = [
+        'basal-3.0-mini', 'basal-3.0-max',
+        'basal-omni-2.0-nano', 'basal-omni-2.0-mini', 'basal-omni-2.0-max',
+        'basal-cortex-1.0-max', 'basal-cortex-1.0-max-compact', 'basal-cortex-1.0-edge',
+        'basal-cortex-1.0-expert', 'basal-cortex-1.0-expert-compact', 'basal-cortex-1.0-expert-edge',
+        'basal-cortex-1.0-ultra', 'basal-cortex-1.0-ultra-compact', 'basal-cortex-1.0-ultra-edge',
+    ];
+
+    foreach ($names as $name) {
+        $model = $catalog->find('basal', $name);
+        expect($model->model)->toBe($name)
+            ->and($model->capabilities->choice)->toBe(DecisionPrimitiveSupport::Native)
+            ->and($model->capabilities->noul)->toBe(DecisionPrimitiveSupport::Native)
+            ->and($model->capabilities->score)->toBe(DecisionPrimitiveSupport::Native)
+            ->and($model->maxRequestTokens)->toBeNull()
+            ->and($model->pricing)->toBeNull();
+    }
+});
+
 it('returns typed unknown facts for uncatalogued decision models', function (): void {
     $model = ModelCatalog::fromPaths($this->decisionModelRoot)->find('typesafe', 'jev-next');
 

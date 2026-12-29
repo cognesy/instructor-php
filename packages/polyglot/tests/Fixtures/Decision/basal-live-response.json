@@ -1,0 +1,46 @@
+{
+  "model": "basal-omni-2.0-nano",
+  "answers": {
+    "refund": {
+      "type": "noul",
+      "noul": 0.996830403804779,
+      "probabilities": {
+        "true": 0.996830403804779,
+        "false": 0.0031695461366325617
+      },
+      "confidence": 0.996830403804779
+    },
+    "team": {
+      "type": "choice",
+      "choice": "billing",
+      "probabilities": {
+        "billing": 0.9995972514152527,
+        "shipping": 0.00040282015106640756
+      },
+      "confidence": 0.9995972514152527
+    },
+    "urgency": {
+      "type": "score",
+      "score": 1.8546126373112202,
+      "legend": {
+        "0": "can wait",
+        "1": "this week",
+        "2": "today"
+      },
+      "probabilities": {
+        "0": 0.0456831268966198,
+        "1": 0.05402116850018501,
+        "2": 0.9002957344055176
+      },
+      "confidence": 0.9002957344055176
+    }
+  },
+  "usage": {
+    "input_tokens": 257,
+    "output_tokens": 0,
+    "questions": 3,
+    "branches": 3,
+    "latency_ms": 199.38,
+    "longest_prompt_tokens": 87
+  }
+}

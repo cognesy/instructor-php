@@ -103,6 +103,28 @@ it('discovers the bundled Jeff preset with operator-owned endpoint and optional 
     }
 });
 
+it('discovers the bundled Basal preset with operator-owned endpoint and optional auth', function () {
+    $consumerRoot = polyglotPresetDiscoveryConsumerRoot();
+    BasePath::set($consumerRoot);
+
+    try {
+        $config = DecisionConfig::fromPreset('basal', template: new EnvTemplate(
+            new ArraySecretSource('test', [
+                'BASAL_API_URL' => 'http://127.0.0.1:8000',
+                'BASAL_API_KEY' => '',
+            ]),
+        ));
+
+        expect($config->driver)->toBe('basal')
+            ->and($config->apiUrl)->toBe('http://127.0.0.1:8000')
+            ->and($config->apiKey)->toBe('')
+            ->and($config->endpoint)->toBe('/v1/systemone')
+            ->and($config->model)->toBe('basal-3.0-mini');
+    } finally {
+        BasePath::set(getcwd() ?: $consumerRoot);
+    }
+});
+
 it('discovers the bundled ClassifierDev preset with optional auth', function () {
     $consumerRoot = polyglotPresetDiscoveryConsumerRoot();
     BasePath::set($consumerRoot);

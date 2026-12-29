@@ -25,6 +25,7 @@ final readonly class DecisionDriverRegistry implements CanProvideDecisionDrivers
     public static function default(): self
     {
         return new self([
+            'basal' => 'Cognesy\\Polyglot\\Decision\\Drivers\\Basal\\BasalDriver',
             'classifier-dev' => 'Cognesy\\Polyglot\\Decision\\Drivers\\ClassifierDev\\ClassifierDevDriver',
             'clef' => 'Cognesy\\Polyglot\\Decision\\Drivers\\Clef\\ClefDriver',
             'fastino' => 'Cognesy\\Polyglot\\Decision\\Drivers\\Fastino\\FastinoDriver',

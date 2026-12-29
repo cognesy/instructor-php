@@ -1,0 +1,14 @@
+# Sources reviewed 2026-12-29:
+# https://github.com/rkinas/basal/blob/main/docs/API.md
+# https://huggingface.co/Remek/basal-cortex-1.0-ultra-compact
+# Self-hosted: the context length depends on how basal-serve was started, and
+# GET /v1/capabilities reports it, so no limit is recorded here.
+schemaVersion: 1
+version: '2026-12-29'
+profile:
+  driver: basal
+  model: basal-cortex-1.0-ultra-compact
+  capabilities:
+    choice: native
+    noul: native
+    score: native
