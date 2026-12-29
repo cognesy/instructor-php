@@ -18,7 +18,7 @@ interface CanProcessInferenceRequest
     public function makeStreamDeltasFor(InferenceRequest $request): iterable;
 
 }
-// @doctest id="16c6"
+// @doctest id="5eec"
 ```
 
 | Method | Purpose |
@@ -54,7 +54,7 @@ $config = new LLMConfig(
 $text = Inference::fromConfig($config, drivers: $drivers)
     ->withMessages(Messages::fromString('Hello from Acme!'))
     ->get();
-// @doctest id="32a4"
+// @doctest id="d928"
 ```
 
 ### Registering a Driver Spec
@@ -73,7 +73,7 @@ $drivers = InferenceDriverRegistry::default()
     ->withDriver('acme', new InferenceDriverSpec(
         bodyFormat: AcmeBodyFormat::class,
     ));
-// @doctest id="bc1c"
+// @doctest id="fe0f"
 ```
 
 The spec's other fields -- `requestAdapter`, `responseAdapter`, `usageFormat`, `messageFormat`
@@ -104,7 +104,7 @@ $drivers = InferenceDriverRegistry::default()
         bodyFormat: OpenAIBodyFormat::class,
         driverClass: LoggingDriver::class,
     ));
-// @doctest id="e5e1"
+// @doctest id="aebc"
 ```
 
 ### Registering a Driver Factory
@@ -122,7 +122,7 @@ use Cognesy\Polyglot\Inference\Creation\InferenceDriverRegistry;
 $drivers = InferenceDriverRegistry::default()
     ->withDriver('custom', fn($config, $httpClient, $events) => new AcmeDriver($config, $httpClient, $events))
     ->withDriver('custom-by-name', AcmeDriver::class);
-// @doctest id="3d04"
+// @doctest id="eb81"
 ```
 
 ### Using the Registry with InferenceRuntime
@@ -142,7 +142,7 @@ $runtime = InferenceRuntime::fromConfig(
 );
 
 $inference = Inference::fromRuntime($runtime);
-// @doctest id="ab5c"
+// @doctest id="d12e"
 ```
 
 Or use the `drivers` parameter on `Inference::fromConfig()` or `Inference::using()`:
@@ -155,7 +155,7 @@ use Cognesy\Polyglot\Inference\Inference;
 $text = Inference::using('acme', drivers: $drivers)
     ->withMessages(Messages::fromString('Hello!'))
     ->get();
-// @doctest id="d9e0"
+// @doctest id="d9f7"
 ```
 
 ### Implementing a Full Driver
@@ -194,7 +194,7 @@ final class AcmeRequestAdapter extends BaseHttpRequestAdapter
         ];
     }
 }
-// @doctest id="5a8f"
+// @doctest id="c23a"
 ```
 
 All bundled providers follow this modular adapter pattern and are declared as an
@@ -212,7 +212,7 @@ interface CanHandleVectorization
 {
     public function handle(EmbeddingsRequest $request): EmbeddingsResponse;
 }
-// @doctest id="cd7e"
+// @doctest id="ffd8"
 ```
 
 The driver owns its complete provider boundary: translating the request, sending it, decoding
@@ -228,7 +228,7 @@ the same deployment that upgrades Polyglot:
 - public function handle(EmbeddingsRequest $request): HttpResponse;
 - public function fromData(array $data): ?EmbeddingsResponse;
 + public function handle(EmbeddingsRequest $request): EmbeddingsResponse;
-// @doctest id="50a9"
+// @doctest id="29a1"
 ```
 
 Move the HTTP response decoding and response-adapter call into `handle()`. Drivers extending
@@ -260,7 +260,7 @@ $config = new EmbeddingsConfig(
 $embeddings = Embeddings::fromRuntime(
     EmbeddingsRuntime::fromConfig($config, drivers: $drivers)
 );
-// @doctest id="765c"
+// @doctest id="418e"
 ```
 
 Like inference drivers, you can also pass a callable factory instead of a class string:
@@ -275,7 +275,7 @@ $drivers = EmbeddingsDriverRegistry::default()
     ->withDriver('acme', function ($config, $httpClient, $events) {
         return new AcmeEmbeddingsDriver($config, $httpClient, $events);
     });
-// @doctest id="dd7d"
+// @doctest id="7c18"
 ```
 
 > **Note:** The `EmbeddingsDriverRegistry` is immutable -- each mutation returns a new instance,
@@ -299,7 +299,7 @@ $drivers = InferenceDriverRegistry::default()
 // Replace a driver
 $drivers = InferenceDriverRegistry::default()
     ->withDriver('openai', MyCustomOpenAIDriver::class);
-// @doctest id="5dfb"
+// @doctest id="4a5e"
 ```
 
 
@@ -344,7 +344,8 @@ The full list is defined in `InferenceDriverRegistry::default()`.
 Bundled embeddings drivers include: `openai`, `azure`, `cohere`, `gemini`, `jina`, `mistral`,
 and `ollama`.
 
-The bundled Decision registry contains `typesafe`, `classifier-dev`, `jeff`, and `laya`. Decision drivers
+The bundled Decision registry contains `typesafe`, `basal`, `classifier-dev`, `clef`, `fastino`,
+`jeff`, `laya`, `perplexity`, `respan`, and `subq`. Decision drivers
 implement `CanProcessDecisionRequest` and are registered through
 `DecisionDriverRegistry`; see
 [Decision configuration and runtime](../decision/runtime#custom-drivers).
@@ -380,5 +381,5 @@ $runtime->wiretap(function ($event) {
 $response = Inference::fromRuntime($runtime)
     ->withMessages(Messages::fromString('Hello!'))
     ->get();
-// @doctest id="ddd9"
+// @doctest id="8cb3"
 ```

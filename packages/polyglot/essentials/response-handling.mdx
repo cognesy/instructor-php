@@ -21,7 +21,7 @@ $pending = Inference::using('openai')
 // Get the assistant message
 $message = $pending->get();
 echo $message->content()->toString(); // "The capital of France is Paris."
-// @doctest id="eb91"
+// @doctest id="b017"
 ```
 
 ## Retrieving JSON Data
@@ -47,7 +47,7 @@ echo $data['status'];
 
 // Or get the raw JSON string
 $json = $pending->asJson();
-// @doctest id="cacf"
+// @doctest id="d29a"
 ```
 
 ## Working with `InferenceResponse`
@@ -87,7 +87,7 @@ echo "Cache tokens: " . $usage->cache() . "\n";
 
 // Raw HTTP response data
 $httpResponse = $response->responseData();
-// @doctest id="2727"
+// @doctest id="a815"
 ```
 
 ### Available `InferenceResponse` Methods
@@ -139,7 +139,7 @@ $usage->input();   // Same as inputTokens
 $usage->output();  // outputTokens + reasoningTokens
 $usage->cache();   // cacheWriteTokens + cacheReadTokens
 $usage->total();   // Sum of all token counts
-// @doctest id="ccf9"
+// @doctest id="a8ad"
 ```
 
 The counts do not overlap. OpenAI-style APIs include cached tokens in their prompt total and
@@ -205,7 +205,7 @@ if ($message->hasToolCalls()) {
         $unit = $call->value('unit', 'celsius');
     }
 }
-// @doctest id="a0c8"
+// @doctest id="7f94"
 ```
 
 ### Quick JSON Extraction from Tool Calls
@@ -221,7 +221,7 @@ $args = $pending->asToolCallJsonData();
 
 // Or as a JSON string
 $json = $pending->asToolCallJson();
-// @doctest id="bbf1"
+// @doctest id="ffc1"
 ```
 
 > **Note:** When a single tool call is present, `asToolCallJsonData()` returns that
@@ -250,7 +250,7 @@ foreach ($stream->deltas() as $delta) {
 // After iteration, get the finalized response
 $finalResponse = $stream->final();
 echo "\n\nTokens used: " . $finalResponse->usage()->total();
-// @doctest id="06fc"
+// @doctest id="9218"
 ```
 
 ### The `PartialInferenceDelta` Object
@@ -297,7 +297,7 @@ $allDeltas = $stream->all();
 
 // Get the finalized response (drains the stream if needed)
 $response = $stream->final();
-// @doctest id="a08d"
+// @doctest id="02f8"
 ```
 
 ### Using the `onDelta` Callback
@@ -327,7 +327,7 @@ $stream->onDelta(function ($delta) {
 
 // Drain the stream to trigger all callbacks
 $response = $stream->final();
-// @doctest id="8fec"
+// @doctest id="71ad"
 ```
 
 ### Stream Lifecycle
@@ -359,5 +359,5 @@ if ($pending->isStreamed()) {
 } else {
     echo $pending->get()->content()->toString();
 }
-// @doctest id="83ec"
+// @doctest id="5c7f"
 ```

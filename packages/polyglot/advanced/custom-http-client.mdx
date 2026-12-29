@@ -42,7 +42,7 @@ $runtime = InferenceRuntime::fromConfig(
 $text = Inference::fromRuntime($runtime)
     ->withMessages(Messages::fromString('Say hello.'))
     ->get();
-// @doctest id="6f78"
+// @doctest id="724d"
 ```
 
 When no HTTP client is provided, Polyglot creates a default one with sensible timeouts. The
@@ -79,7 +79,7 @@ use Cognesy\Http\Creation\HttpClientBuilder;
 $http = (new HttpClientBuilder())
     ->withConfig(new HttpClientConfig(driver: 'guzzle'))
     ->create();
-// @doctest id="8b5d"
+// @doctest id="240a"
 ```
 
 You can also inject a pre-configured client instance from your application's service container:
@@ -97,7 +97,7 @@ $guzzleClient = new \GuzzleHttp\Client([
 $http = (new HttpClientBuilder())
     ->withClientInstance('guzzle', $guzzleClient)
     ->create();
-// @doctest id="7acf"
+// @doctest id="04e5"
 ```
 
 This is particularly useful when your application requires proxy configuration, custom SSL
@@ -126,7 +126,7 @@ $httpClient = (new HttpClientBuilder())
         maxDelayMs: 8000,
     ))
     ->create();
-// @doctest id="f6d5"
+// @doctest id="eb7e"
 ```
 
 ### Circuit Breaker
@@ -145,7 +145,7 @@ $httpClient = (new HttpClientBuilder())
         openForSec: 30,
     ))
     ->create();
-// @doctest id="65ce"
+// @doctest id="70a1"
 ```
 
 ### Combining Multiple Middleware
@@ -166,7 +166,7 @@ $httpClient = (new HttpClientBuilder())
         openForSec: 30,
     ))
     ->create();
-// @doctest id="6367"
+// @doctest id="fc6b"
 ```
 
 ### Custom Middleware
@@ -182,7 +182,7 @@ use Cognesy\Http\Contracts\HttpMiddleware;
 $httpClient = (new HttpClientBuilder())
     ->withMiddleware(new MyLoggingMiddleware(), new MyMetricsMiddleware())
     ->create();
-// @doctest id="ac47"
+// @doctest id="c538"
 ```
 
 
@@ -213,7 +213,7 @@ $runtime = EmbeddingsRuntime::fromConfig(
 );
 
 $embeddings = Embeddings::fromRuntime($runtime);
-// @doctest id="cf9f"
+// @doctest id="7c20"
 ```
 
 
@@ -247,7 +247,7 @@ $inference = Inference::fromRuntime(
 $embeddings = Embeddings::fromRuntime(
     EmbeddingsRuntime::fromConfig(EmbeddingsConfig::fromPreset('openai'), httpClient: $http)
 );
-// @doctest id="ec0c"
+// @doctest id="7dd6"
 ```
 
 This ensures both services share the same retry policy, circuit breaker state, and
