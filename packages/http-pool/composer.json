@@ -14,10 +14,10 @@
   },
   "require": {
     "php": "^8.3",
-    "cognesy/instructor-config": "^2.15",
-    "cognesy/instructor-events": "^2.15",
-    "cognesy/instructor-http-client": "^2.15",
-    "cognesy/instructor-utils": "^2.15"
+    "cognesy/instructor-config": "^2.16",
+    "cognesy/instructor-events": "^2.16",
+    "cognesy/instructor-http-client": "^2.16",
+    "cognesy/instructor-utils": "^2.16"
   },
   "require-dev": {
     "guzzlehttp/guzzle": "^7.4",

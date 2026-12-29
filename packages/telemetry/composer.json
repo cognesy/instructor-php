@@ -25,9 +25,9 @@
   },
   "require": {
     "php": "^8.3",
-    "cognesy/instructor-events": "^2.15",
-    "cognesy/instructor-metrics": "^2.15",
-    "cognesy/instructor-utils": "^2.15"
+    "cognesy/instructor-events": "^2.16",
+    "cognesy/instructor-metrics": "^2.16",
+    "cognesy/instructor-utils": "^2.16"
   },
   "require-dev": {
     "roave/security-advisories": "dev-latest",

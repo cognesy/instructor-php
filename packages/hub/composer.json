@@ -25,10 +25,10 @@
   },
   "require": {
     "php": "^8.3",
-    "cognesy/instructor-config": "^2.15",
-    "cognesy/instructor-struct": "^2.15",
-    "cognesy/instructor-auxiliary": "^2.15",
-    "cognesy/instructor-utils": "^2.15",
+    "cognesy/instructor-config": "^2.16",
+    "cognesy/instructor-struct": "^2.16",
+    "cognesy/instructor-auxiliary": "^2.16",
+    "cognesy/instructor-utils": "^2.16",
     "composer-runtime-api": "^2.0"
   },
   "require-dev": {
