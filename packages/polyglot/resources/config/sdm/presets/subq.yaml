@@ -1,0 +1,6 @@
+---
+driver: subq
+apiUrl: 'https://api.subq.ai/v1'
+apiKey: '${SUBQ_API_KEY}'
+endpoint: '/systemone'
+model: 'subq-snap-1.3'

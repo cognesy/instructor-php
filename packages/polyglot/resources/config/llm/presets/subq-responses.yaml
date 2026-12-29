@@ -1,0 +1,6 @@
+driver: subq-responses
+apiUrl: 'https://api.subq.ai/v1'
+apiKey: '${SUBQ_API_KEY}'
+endpoint: /responses
+model: subq-savant-1.4
+maxTokens: 16384

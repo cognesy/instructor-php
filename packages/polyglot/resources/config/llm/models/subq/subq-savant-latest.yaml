@@ -1,0 +1,32 @@
+schemaVersion: 1
+version: '2026-09-11'
+profile:
+  driver: subq
+  model: subq-savant-latest
+  status: supported
+  limits:
+    contextWindow: 4000000
+  modalities:
+    inputText: supported
+    inputImage: supported
+    inputAudio: unsupported
+    outputText: supported
+  capabilities:
+    streaming: supported
+    tools: supported
+    toolChoice: supported
+    jsonObject: supported
+    jsonSchema: supported
+    toolsWithReasoning: supported
+    reasoning:
+      selections:
+        - effort
+      efforts:
+        - requested: low
+          provider: low
+        - requested: high
+          provider: high
+        - requested: max
+          provider: max
+      default: mandatory
+  source: upstream-reviewed

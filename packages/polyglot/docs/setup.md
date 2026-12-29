@@ -325,6 +325,8 @@ Polyglot includes built-in drivers for the following providers:
 | `perplexity` | Perplexity |
 | `cerebras` | Cerebras |
 | `sambanova` | SambaNova |
+| `subq` | SubQ (Savant Chat Completions) |
+| `subq-responses` | SubQ (Savant Responses API) |
 | `xai` | xAI (Grok) |
 | `a21` | AI21 Labs |
 | `meta` | Meta Llama API |

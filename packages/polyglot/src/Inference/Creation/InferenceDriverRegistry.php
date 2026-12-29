@@ -59,6 +59,8 @@ use Cognesy\Polyglot\Inference\Drivers\Perplexity\PerplexityBodyFormat;
 use Cognesy\Polyglot\Inference\Drivers\Qwen\QwenBodyFormat;
 use Cognesy\Polyglot\Inference\Drivers\Qwen\QwenResponseAdapter;
 use Cognesy\Polyglot\Inference\Drivers\SambaNova\SambaNovaBodyFormat;
+use Cognesy\Polyglot\Inference\Drivers\SubQ\SubQBodyFormat;
+use Cognesy\Polyglot\Inference\Drivers\SubQ\SubQMessageFormat;
 use Cognesy\Polyglot\Inference\Drivers\XAI\XAiMessageFormat;
 use Cognesy\Polyglot\Inference\Reasoning\ReasoningWireFormat;
 use InvalidArgumentException;
@@ -222,6 +224,20 @@ final class InferenceDriverRegistry implements CanProvideInferenceDrivers
                 reasoningWireFormat: ReasoningWireFormat::Qwen,
             ),
             'sambanova' => new InferenceDriverSpec(bodyFormat: SambaNovaBodyFormat::class),
+            'subq' => new InferenceDriverSpec(
+                bodyFormat: SubQBodyFormat::class,
+                responseAdapter: OpenAICompatibleReasoningAdapter::class,
+                messageFormat: SubQMessageFormat::class,
+                reasoningWireFormat: ReasoningWireFormat::NamedEffort,
+            ),
+            'subq-responses' => new InferenceDriverSpec(
+                bodyFormat: OpenResponsesBodyFormat::class,
+                requestAdapter: OpenResponsesRequestAdapter::class,
+                responseAdapter: OpenResponsesResponseAdapter::class,
+                usageFormat: OpenResponsesUsageFormat::class,
+                messageFormat: OpenResponsesMessageFormat::class,
+                reasoningWireFormat: ReasoningWireFormat::OpenResponses,
+            ),
             'xai' => new InferenceDriverSpec(
                 bodyFormat: OpenAICompatibleBodyFormat::class,
                 messageFormat: XAiMessageFormat::class,

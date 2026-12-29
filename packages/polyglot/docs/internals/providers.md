@@ -158,6 +158,8 @@ Supported inference drivers:
 | `openrouter` | spec: `OpenRouterBodyFormat` | OpenRouter |
 | `perplexity` | spec: `PerplexityBodyFormat` | Perplexity |
 | `sambanova` | spec: `SambaNovaBodyFormat` | SambaNova |
+| `subq` | spec: `SubQBodyFormat` + `OpenAICompatibleReasoningAdapter` + `SubQMessageFormat` | SubQ Savant Chat Completions (`max_tokens`, strict schemas, encrypted reasoning replay) |
+| `subq-responses` | spec: `OpenResponsesBodyFormat` + `OpenResponsesRequestAdapter` | SubQ Savant Responses API |
 | `xai` | spec: `OpenAICompatibleBodyFormat` + `XAiMessageFormat` | xAI (Grok) |
 | `moonshot` | spec: `OpenAICompatibleBodyFormat` | Moonshot (via OpenAI-compatible) |
 | `ollama` | spec: `OpenAICompatibleBodyFormat` | Ollama (via OpenAI-compatible) |

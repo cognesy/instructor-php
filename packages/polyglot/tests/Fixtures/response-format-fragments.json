@@ -944,5 +944,56 @@
     },
     "sambanova/json_schema": {
         "error": "SambaNova cannot render JSON Schema; request JSON Object explicitly or enable an evidenced lossy fallback before rendering."
+    },
+    "subq/text": {
+        "type": "text"
+    },
+    "subq/json_object": {
+        "type": "json_object"
+    },
+    "subq/json_object_with_schema": {
+        "type": "json_object"
+    },
+    "subq/json_schema": {
+        "type": "json_schema",
+        "json_schema": {
+            "name": "user",
+            "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                    "name": {
+                        "type": "string"
+                    },
+                    "age": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "tags": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "role": {
+                        "$ref": "#/$defs/Role"
+                    }
+                },
+                "required": [
+                    "name"
+                ],
+                "$defs": {
+                    "Role": {
+                        "type": "object",
+                        "properties": {
+                            "level": {
+                                "type": "integer"
+                            }
+                        }
+                    }
+                }
+            },
+            "strict": false
+        }
     }
 }

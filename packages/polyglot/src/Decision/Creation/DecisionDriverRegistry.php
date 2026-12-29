@@ -32,6 +32,7 @@ final readonly class DecisionDriverRegistry implements CanProvideDecisionDrivers
             'laya' => 'Cognesy\\Polyglot\\Decision\\Drivers\\Laya\\LayaDriver',
             'perplexity' => 'Cognesy\\Polyglot\\Decision\\Drivers\\Perplexity\\PerplexityDriver',
             'respan' => 'Cognesy\\Polyglot\\Decision\\Drivers\\Respan\\RespanDriver',
+            'subq' => 'Cognesy\\Polyglot\\Decision\\Drivers\\SubQ\\SubQDriver',
             'typesafe' => 'Cognesy\\Polyglot\\Decision\\Drivers\\TypeSafe\\TypesafeDriver',
         ]);
     }

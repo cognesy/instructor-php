@@ -1,0 +1,18 @@
+# Sources reviewed 2026-12-19:
+# https://docs.subq.ai/markdown/using-the-api/models.md
+# https://docs.subq.ai/markdown/endpoints/decisions-api.md
+# Snapshot: subq-snap-latest pointed to subq-snap-1.3 at review time. Pin subq-snap-1.3 when
+# stable limits matter; the provider can move this alias independently.
+schemaVersion: 1
+version: '2026-12-19'
+profile:
+  driver: subq
+  model: subq-snap-latest
+  maxRequestTokens: 393216
+  capabilities:
+    choice: native
+    noul: native
+    score: native
+  pricing:
+    inputPerMToken: 0
+    outputPerMToken: 0

@@ -88,6 +88,8 @@ Polyglot ships with the following driver types:
 | `perplexity` | Perplexity |
 | `qwen` | Qwen |
 | `sambanova` | SambaNova |
+| `subq` | SubQ (Savant Chat Completions) |
+| `subq-responses` | SubQ (Savant Responses API) |
 | `xai` | xAI (Grok) |
 | `openai-compatible` | Any OpenAI-compatible API (Ollama, Together, Moonshot, etc.) |
 

@@ -61,6 +61,8 @@ The following providers have built-in presets:
 | Perplexity | `perplexity` |
 | Qwen | `qwen` |
 | SambaNova | `sambanova` |
+| SubQ | `subq` |
+| SubQ Responses | `subq-responses` |
 | Together | `together` |
 | xAI | `xai` |
 

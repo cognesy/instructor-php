@@ -49,6 +49,7 @@ function rfGoldenBodyFormats(): array {
         'perplexity' => \Cognesy\Polyglot\Inference\Drivers\Perplexity\PerplexityBodyFormat::class,
         'qwen' => \Cognesy\Polyglot\Inference\Drivers\Qwen\QwenBodyFormat::class,
         'sambanova' => \Cognesy\Polyglot\Inference\Drivers\SambaNova\SambaNovaBodyFormat::class,
+        'subq' => \Cognesy\Polyglot\Inference\Drivers\SubQ\SubQBodyFormat::class,
     ];
 }
 

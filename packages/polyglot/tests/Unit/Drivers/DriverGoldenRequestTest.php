@@ -458,10 +458,11 @@ it('keeps the wire-equivalence classes of the providers exactly as they are', fu
         ['minimaxi'],
         ['mistral'],
         ['openai'],
-        ['openai-responses', 'openresponses'],
+        ['openai-responses', 'openresponses', 'subq-responses'],
         ['perplexity'],
         ['qwen'],
         ['sambanova'],
+        ['subq'],
         ['xai'],
     ];
     foreach ($pinned as &$group) {
