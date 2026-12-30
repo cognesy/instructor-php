@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Cognesy\Polyglot\Tests\Unit\Drivers\Anthropic;
 
+use Cognesy\Messages\Content;
 use Cognesy\Messages\ContentPart;
 use Cognesy\Messages\ContentParts;
 use Cognesy\Messages\Message;
 use Cognesy\Messages\Messages;
 use Cognesy\Messages\ToolCall;
+use Cognesy\Messages\Utils\Image;
 use Cognesy\Polyglot\Inference\Drivers\Anthropic\AnthropicMessageFormat;
 use PHPUnit\Framework\TestCase;
 
@@ -71,5 +73,18 @@ class AnthropicMessageFormatTest extends TestCase
         $content = $result[0]['content'];
         $this->assertCount(1, $content);
         $this->assertEquals('get_weather', $content[0]['name']);
+    }
+
+    public function test_sends_image_urls_as_url_source_and_data_urls_as_base64(): void
+    {
+        $message = new Message(role: 'user', content: new Content(
+            ContentPart::image(Image::fromUrl('https://example.com/cat.jpg', 'image/jpeg')),
+            ContentPart::image(Image::fromBase64('data:image/png;base64,AAAA', 'image/png')),
+        ));
+
+        $this->assertSame([
+            ['type' => 'image', 'source' => ['type' => 'url', 'url' => 'https://example.com/cat.jpg']],
+            ['type' => 'image', 'source' => ['type' => 'base64', 'media_type' => 'image/png', 'data' => 'AAAA']],
+        ], $this->format->map(new Messages($message))[0]['content']);
     }
 }

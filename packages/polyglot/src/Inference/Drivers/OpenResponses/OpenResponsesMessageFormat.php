@@ -141,11 +141,27 @@ class OpenResponsesMessageFormat implements CanMapMessages
                 'type' => $textType,
                 'text' => $part->toString(),
             ],
-            'image_url' => [
-                'type' => 'input_image',
-                'image_url' => $part->get('image_url', ''),
-            ],
+            'image_url' => $this->toImageItem($part),
             default => $part->toArray(),
         };
+    }
+
+    /**
+     * Responses takes the image as a URL string with `detail` next to it, not as the
+     * `{url, detail}` object of Chat Completions.
+     */
+    private function toImageItem(ContentPart $part): array
+    {
+        $imageUrl = $part->get('image_url', '');
+        $image = match (true) {
+            is_array($imageUrl) => $imageUrl,
+            default => ['url' => $imageUrl],
+        };
+
+        return array_filter([
+            'type' => 'input_image',
+            'image_url' => $image['url'] ?? '',
+            'detail' => $part->get('detail') ?? $image['detail'] ?? null,
+        ], static fn (mixed $value): bool => $value !== null);
     }
 }

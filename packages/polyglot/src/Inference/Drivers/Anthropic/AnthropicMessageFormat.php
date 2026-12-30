@@ -180,11 +180,17 @@ class AnthropicMessageFormat implements CanMapMessages
 
         return [
             'type' => 'image',
-            'source' => [
-                'type' => 'base64',
-                'media_type' => Str::between($url, 'data:', ';base64,'),
-                'data' => Str::after($url, ';base64,'),
-            ],
+            'source' => match (true) {
+                str_starts_with($url, 'http') => [
+                    'type' => 'url',
+                    'url' => $url,
+                ],
+                default => [
+                    'type' => 'base64',
+                    'media_type' => Str::between($url, 'data:', ';base64,'),
+                    'data' => Str::after($url, ';base64,'),
+                ],
+            },
         ];
     }
 
