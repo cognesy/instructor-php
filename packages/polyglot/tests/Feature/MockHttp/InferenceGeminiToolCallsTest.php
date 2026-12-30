@@ -2,6 +2,7 @@
 
 use Cognesy\Http\Creation\HttpClientBuilder;
 use Cognesy\Http\Drivers\Mock\MockHttpDriver;
+use Cognesy\Messages\Messages;
 use Cognesy\Polyglot\Inference\Inference;
 
 it('handles tool calls in non-streaming Gemini response', function () {
@@ -35,4 +36,26 @@ it('handles tool calls in non-streaming Gemini response', function () {
     $tool = $response->message()->toolCalls()->first();
     expect($tool->name())->toBe('search');
     expect($tool->value('q'))->toBe('Hello');
+});
+
+it('sends a tool call without arguments back to Gemini', function () {
+    $mock = new MockHttpDriver();
+    $mock->on()
+        ->post(null)
+        ->urlStartsWith('https://generativelanguage.googleapis.com/v1beta')
+        ->replyJson([
+            'candidates' => [[
+                'content' => ['parts' => [['functionCall' => ['name' => 'count_unread', 'args' => new stdClass()]]]],
+                'finishReason' => 'STOP',
+            ]],
+        ]);
+    $http = (new HttpClientBuilder())->withDriver($mock)->create();
+    $inference = Inference::fromRuntime(\Cognesy\Polyglot\Inference\InferenceRuntime::fromConfig(\Cognesy\Polyglot\Tests\Support\TestConfig::llm('gemini'), httpClient: $http));
+
+    $messages = Messages::fromString('How many unread mails do I have?');
+    $toolCall = $inference->withMessages($messages)->response()->message();
+    $inference->withMessages($messages->appendMessage($toolCall))->response();
+
+    expect($mock->getLastRequest()?->body()->toString())
+        ->toContain('"functionCall":{"name":"count_unread","args":{}}');
 });

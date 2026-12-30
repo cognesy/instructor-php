@@ -13,6 +13,7 @@ use Cognesy\Polyglot\Inference\Contracts\CanMapMessages;
 use Cognesy\Polyglot\Inference\Data\ReplayEnvelope;
 use Cognesy\Polyglot\Inference\Drivers\MessageMapper;
 use Cognesy\Utils\Str;
+use stdClass;
 
 class GeminiMessageFormat implements CanMapMessages
 {
@@ -86,7 +87,10 @@ class GeminiMessageFormat implements CanMapMessages
         return [
             'functionCall' => [
                 'name' => $toolCall->name(),
-                'args' => $toolCall->arguments(),
+                'args' => match (true) {
+                    $toolCall->hasArgs() => $toolCall->arguments(),
+                    default => new stdClass(),
+                },
             ],
         ];
     }

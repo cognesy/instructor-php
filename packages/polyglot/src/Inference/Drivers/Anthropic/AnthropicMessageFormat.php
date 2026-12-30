@@ -13,6 +13,7 @@ use Cognesy\Polyglot\Inference\Contracts\CanMapMessages;
 use Cognesy\Polyglot\Inference\Data\ReplayEnvelope;
 use Cognesy\Polyglot\Inference\Drivers\MessageMapper;
 use Cognesy\Utils\Str;
+use stdClass;
 
 class AnthropicMessageFormat implements CanMapMessages
 {
@@ -111,7 +112,10 @@ class AnthropicMessageFormat implements CanMapMessages
             'type' => 'tool_use',
             'id' => $toolCall->idString(),
             'name' => $toolCall->name(),
-            'input' => $toolCall->arguments(),
+            'input' => match (true) {
+                $toolCall->hasArgs() => $toolCall->arguments(),
+                default => new stdClass(),
+            },
             'cache_control' => $part->get('cache_control'),
         ], static fn(mixed $value): bool => $value !== '' && $value !== null);
     }
@@ -197,7 +201,7 @@ class AnthropicMessageFormat implements CanMapMessages
                 'tool_use_id' => $message->toolResult()->callIdString(),
                 'content' => $message->toolResult()->content(),
                 'cache_control' => $message->parts()->filter(static fn(ContentPart $part): bool => $part->isToolResultPart())->first()?->get('cache_control'),
-            ], static fn (mixed $value): bool => (bool) $value)],
+            ], static fn (mixed $value): bool => $value !== '' && $value !== null)],
         ];
     }
 }
