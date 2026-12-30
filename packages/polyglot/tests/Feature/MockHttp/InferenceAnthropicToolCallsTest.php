@@ -30,7 +30,7 @@ it('handles tool calls in non-streaming Anthropic response', function () {
     expect($tool->value('city'))->toBe('Paris');
 });
 
-it('sends a tool call without arguments and its "0" result back to Anthropic', function () {
+it('sends a tool call without arguments and its "0" result back to Anthropic', function (): void {
     $mock = new MockHttpDriver();
     $mock->on()
         ->post('https://api.anthropic.com/v1/messages')

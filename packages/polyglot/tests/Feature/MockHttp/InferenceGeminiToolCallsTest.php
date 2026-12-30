@@ -38,7 +38,7 @@ it('handles tool calls in non-streaming Gemini response', function () {
     expect($tool->value('q'))->toBe('Hello');
 });
 
-it('sends a tool call without arguments back to Gemini', function () {
+it('sends a tool call without arguments back to Gemini', function (): void {
     $mock = new MockHttpDriver();
     $mock->on()
         ->post(null)
