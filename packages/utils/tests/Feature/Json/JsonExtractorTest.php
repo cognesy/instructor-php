@@ -33,6 +33,24 @@ describe('JsonExtractor', function () {
         expect(JsonExtractor::first($md))->toBe(['a' => 1]);
     });
 
+    it('keeps fields whose text contains a code block', function (string $before, int $flags, string $after) {
+        $data = ['title' => 'Loops', 'body' => "Use:\n```php\necho \"1\";\n```\nDone", 'score' => 5];
+        $md = $before . "```json\n" . json_encode($data, $flags) . $after;
+        expect(JsonExtractor::first($md))->toBe($data);
+    })->with([
+        'only the block' => ['', 0, "\n```"],
+        'pretty printed' => ['', JSON_PRETTY_PRINT, "\n```"],
+        'text around the block' => ["Here you go:\n", 0, "\n```\nAnything else?"],
+        'closing fence on the same line' => ['', 0, '```'],
+        'no closing fence' => ['', 0, ''],
+        'another block first' => ["```php\n\$a = 1;\n```\nResult:\n", 0, "\n```"],
+    ]);
+
+    it('closes a code block with an unterminated string at the next fence line', function () {
+        $md = "```json\n{\"a\": \"x\n```\nand\n```json\n{\"b\":2}\n```";
+        expect(JsonExtractor::first($md))->toBe(['a' => 'x']);
+    });
+
     it('returns null when no JSON found', function () {
         expect(JsonExtractor::first('no json here'))->toBeNull();
     });

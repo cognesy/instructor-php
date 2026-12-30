@@ -157,4 +157,11 @@ describe('JsonDecoder', function () {
         $result = JsonDecoder::decode('Some text {"a":1}');
         expect($result)->toBe(['a' => 1]);
     });
+
+    it('keeps an object with raw line breaks when text follows it', function (string $text) {
+        expect(JsonDecoder::decode($text))->toBe(['body' => "a\nb", 'n' => 5]);
+    })->with([
+        'code block' => "```json\n{\"body\":\"a\nb\",\"n\":5}\n```",
+        'code block and text' => "Sure:\n```json\n{\"body\":\"a\nb\",\"n\":5}\n```\nBye",
+    ]);
 });

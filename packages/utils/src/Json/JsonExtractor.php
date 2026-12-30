@@ -108,7 +108,7 @@ final class JsonExtractor
             $contentStart = $lineEnd + 1;
 
             // Find closing fence
-            $closeFence = strpos($text, '```', $contentStart);
+            $closeFence = self::findClosingFence($text, $contentStart);
             if ($closeFence === false) {
                 // No closing fence — take rest of text
                 $block = substr($text, $contentStart);
@@ -125,6 +125,32 @@ final class JsonExtractor
         }
 
         return $candidates;
+    }
+
+    /**
+     * Find the fence that closes a code block. JSON strings can contain fences
+     * of their own (e.g. a field with Markdown), so those are skipped.
+     */
+    private static function findClosingFence(string $text, int $contentStart): int|false
+    {
+        $jsonStart = $contentStart + strspn($text, " \t\r\n", $contentStart);
+        if (!in_array($text[$jsonStart] ?? '', ['{', '['], true)) {
+            return strpos($text, '```', $contentStart);
+        }
+
+        // Skip complete strings and any other text up to the first fence
+        $pattern = '/\G(?:[^"`]++|"(?:[^"\\\\]++|\\\\.)*+"|`(?!``))*+```/s';
+        if (preg_match($pattern, $text, $matches, 0, $jsonStart) === 1) {
+            return $jsonStart + strlen($matches[0]) - 3;
+        }
+
+        // A string is not closed: strings have no line breaks, so a fence
+        // at the start of a line is not part of one
+        if (preg_match('/^[ \t]*+\K```/m', $text, $matches, PREG_OFFSET_CAPTURE, $contentStart) === 1) {
+            return $matches[0][1];
+        }
+
+        return false;
     }
 
     /**
