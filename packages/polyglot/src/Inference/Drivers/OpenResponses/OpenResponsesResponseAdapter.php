@@ -14,6 +14,7 @@ use Cognesy\Polyglot\Inference\Data\AssistantMessageChunk;
 use Cognesy\Polyglot\Inference\Data\AssistantMessageChunks;
 use Cognesy\Messages\ToolCall;
 use Cognesy\Polyglot\Inference\Drivers\Support\DecodesJsonPayload;
+use Cognesy\Polyglot\Inference\Errors\ProviderErrorClassifier;
 use RuntimeException;
 
 /**
@@ -68,7 +69,7 @@ class OpenResponsesResponseAdapter implements CanTranslateInferenceResponse
                 continue;
             }
 
-            $data = $this->decodeJsonData($eventBody, 'OpenResponses stream payload');
+            $data = $this->decodeStreamEvent($eventBody, 'OpenResponses stream payload');
             if (empty($data)) {
                 continue;
             }
@@ -87,6 +88,23 @@ class OpenResponsesResponseAdapter implements CanTranslateInferenceResponse
                 replay: $replay->replay(),
             );
         }
+    }
+
+    /**
+     * `response.failed` carries its reason under `response.error`; a failed response without
+     * one still ends the stream with the `error` finish reason.
+     *
+     * @param array<string,mixed> $data
+     * @return array<array-key,mixed>|null
+     */
+    protected function streamErrorPayload(array $data): ?array {
+        $response = $data['response'] ?? null;
+
+        return match (true) {
+            ProviderErrorClassifier::isErrorPayload($data) => $data,
+            is_array($response) && ProviderErrorClassifier::isErrorPayload($response) => $response,
+            default => null,
+        };
     }
 
     /**

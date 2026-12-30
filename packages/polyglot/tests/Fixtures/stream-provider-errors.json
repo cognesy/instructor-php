@@ -1,0 +1,132 @@
+{
+    "openai: typed error object": {
+        "driver": "openai",
+        "events": [
+            {"choices": [{"index": 0, "delta": {"content": "Half"}, "finish_reason": null}], "error": null},
+            {"error": {"message": "The model stopped.", "type": "server_error", "code": "model_error", "param": null}}
+        ],
+        "exception": "ProviderTransientException",
+        "message": "The model stopped. (code=model_error)",
+        "statusCode": null
+    },
+    "openai: rate limit named only by code": {
+        "driver": "openai",
+        "events": [
+            {"choices": [{"index": 0, "delta": {"content": "Half"}, "finish_reason": null}]},
+            {"error": {"message": "Slow down.", "type": "tokens", "code": "rate_limit_exceeded"}}
+        ],
+        "exception": "ProviderRateLimitException",
+        "message": "Slow down. (code=rate_limit_exceeded)",
+        "statusCode": null
+    },
+    "openai: invalid request": {
+        "driver": "openai",
+        "events": [
+            {"choices": [{"index": 0, "delta": {"content": "Half"}, "finish_reason": null}]},
+            {"error": {"message": "Bad schema.", "type": "invalid_request_error"}}
+        ],
+        "exception": "ProviderInvalidRequestException",
+        "message": "Bad schema.",
+        "statusCode": null
+    },
+    "openai-compatible: plain string error": {
+        "driver": "openai-compatible",
+        "events": [
+            {"choices": [{"index": 0, "delta": {"content": "Half"}, "finish_reason": null}]},
+            {"error": "upstream closed"}
+        ],
+        "exception": "ProviderTransientException",
+        "message": "upstream closed",
+        "statusCode": null
+    },
+    "openrouter: numeric code beside a finished choice": {
+        "driver": "openrouter",
+        "events": [
+            {"choices": [{"index": 0, "delta": {"content": "Half"}, "finish_reason": null}]},
+            {"error": {"code": 429, "message": "Upstream is busy."}, "choices": [{"index": 0, "delta": {"content": ""}, "finish_reason": "error"}]}
+        ],
+        "exception": "ProviderRateLimitException",
+        "message": "Upstream is busy.",
+        "statusCode": 429
+    },
+    "deepseek: reasoning adapter": {
+        "driver": "deepseek",
+        "events": [
+            {"choices": [{"index": 0, "delta": {"content": "Half"}, "finish_reason": null}]},
+            {"error": {"message": "Stopped.", "type": "server_error"}}
+        ],
+        "exception": "ProviderTransientException",
+        "message": "Stopped.",
+        "statusCode": null
+    },
+    "minimaxi: base_resp status": {
+        "driver": "minimaxi",
+        "events": [
+            {"choices": [{"index": 0, "delta": {"content": "Half"}, "finish_reason": null}]},
+            {"base_resp": {"status_code": 1002, "status_msg": "rate limit"}}
+        ],
+        "exception": "RuntimeException",
+        "message": "MiniMaxi API error 1002: rate limit",
+        "statusCode": null
+    },
+    "cohere: error in message-end": {
+        "driver": "cohere",
+        "events": [
+            {"type": "content-delta", "index": 0, "delta": {"message": {"content": {"text": "Half"}}}},
+            {"type": "message-end", "delta": {"error": "Generation failed.", "finish_reason": "ERROR"}}
+        ],
+        "exception": "ProviderTransientException",
+        "message": "Generation failed.",
+        "statusCode": null
+    },
+    "anthropic: error event": {
+        "driver": "anthropic",
+        "events": [
+            {"type": "content_block_delta", "index": 0, "delta": {"type": "text_delta", "text": "Half"}},
+            {"type": "error", "error": {"type": "overloaded_error", "message": "Overloaded"}}
+        ],
+        "exception": "ProviderTransientException",
+        "message": "Overloaded",
+        "statusCode": null
+    },
+    "anthropic: unlisted error type": {
+        "driver": "anthropic",
+        "events": [
+            {"type": "content_block_delta", "index": 0, "delta": {"type": "text_delta", "text": "Half"}},
+            {"type": "error", "error": {"type": "api_error", "message": "Internal error"}}
+        ],
+        "exception": "ProviderTransientException",
+        "message": "Internal error",
+        "statusCode": null
+    },
+    "gemini: numeric code": {
+        "driver": "gemini",
+        "events": [
+            {"candidates": [{"content": {"parts": [{"text": "Half"}]}}]},
+            {"error": {"code": 503, "message": "Try later.", "status": "UNAVAILABLE"}}
+        ],
+        "exception": "ProviderTransientException",
+        "message": "Try later.",
+        "statusCode": 503
+    },
+    "openai-responses: flat error event": {
+        "driver": "openai-responses",
+        "events": [
+            {"type": "response.output_text.delta", "item_id": "m", "output_index": 0, "content_index": 0, "delta": "Half"},
+            {"type": "error", "code": "rate_limit_exceeded", "message": "Slow down.", "param": null, "sequence_number": 2}
+        ],
+        "exception": "ProviderRateLimitException",
+        "message": "Slow down. (code=rate_limit_exceeded)",
+        "statusCode": null
+    },
+    "openresponses: failed response with a reason": {
+        "driver": "openresponses",
+        "events": [
+            {"type": "response.output_text.delta", "item_id": "m", "output_index": 0, "content_index": 0, "delta": "Half"},
+            {"type": "response.failed", "response": {"status": "failed", "error": {"code": "server_error", "message": "The model failed."}}}
+        ],
+        "exception": "ProviderTransientException",
+        "message": "The model failed. (code=server_error)",
+        "statusCode": null
+    }
+}

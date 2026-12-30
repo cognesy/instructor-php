@@ -19,6 +19,14 @@ class MinimaxiResponseAdapter extends OpenAIResponseAdapter
         return $data;
     }
 
+    #[\Override]
+    protected function decodeStreamEvent(string $eventBody, string $context): array {
+        $data = parent::decodeStreamEvent($eventBody, $context);
+        $this->throwIfProviderReturnedError($data);
+
+        return $data;
+    }
+
     /**
      * @param array<string,mixed> $data
      */

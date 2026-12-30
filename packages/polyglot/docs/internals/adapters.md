@@ -177,6 +177,8 @@ interface CanTranslateInferenceResponse
 
 The `toEventBody()` method extracts the payload from an SSE line (stripping the `data:` prefix, detecting `[DONE]` markers). The `fromStreamDeltas()` method parses a sequence of those payloads into `PartialInferenceDelta` objects carrying incremental content, tool call fragments, and usage snapshots.
 
+Decode each payload with `decodeStreamEvent()` from the `DecodesJsonPayload` trait, not with `decodeJsonData()`. It raises a `ProviderException` when the event reports a failure (a non-empty top-level `error`, or `"type": "error"`), which is the only sign of a failure once streaming has started. Override `streamErrorPayload()` if your provider nests the error elsewhere.
+
 Usage extraction is handled by `CanMapUsage`:
 
 ```php

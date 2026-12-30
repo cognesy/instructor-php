@@ -12,6 +12,7 @@ use Cognesy\Polyglot\Inference\Data\ToolCallIdByStreamIndex;
 use Cognesy\Messages\ToolCall;
 use Cognesy\Polyglot\Inference\Data\ToolCallDelta;
 use Cognesy\Polyglot\Inference\Drivers\OpenAI\OpenAIResponseAdapter;
+use Cognesy\Polyglot\Inference\Errors\ProviderErrorClassifier;
 use RuntimeException;
 
 class CohereV2ResponseAdapter extends OpenAIResponseAdapter
@@ -41,6 +42,22 @@ class CohereV2ResponseAdapter extends OpenAIResponseAdapter
             responseData: $response,
             message: AssistantMessageAssembler::fromParts($this->makeAssistantParts($data))->message(),
         );
+    }
+
+    /**
+     * Cohere v2 reports a failed generation under `delta.error` of its `message-end` event.
+     *
+     * @param array<string,mixed> $data
+     * @return array<array-key,mixed>|null
+     */
+    #[\Override]
+    protected function streamErrorPayload(array $data): ?array {
+        $delta = $data['delta'] ?? null;
+
+        return match (true) {
+            is_array($delta) && ProviderErrorClassifier::isErrorPayload($delta) => $delta,
+            default => parent::streamErrorPayload($data),
+        };
     }
 
     /**

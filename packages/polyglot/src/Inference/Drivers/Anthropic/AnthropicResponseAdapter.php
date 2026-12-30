@@ -68,7 +68,7 @@ class AnthropicResponseAdapter implements CanTranslateInferenceResponse
         ?AnthropicReplayState $replay = null,
     ): ?PartialInferenceDelta {
         //$eventBody = $this->normalizeUnknownValues($responseBody);
-        $data = $this->decodeJsonData($eventBody, 'Anthropic stream payload');
+        $data = $this->decodeStreamEvent($eventBody, 'Anthropic stream payload');
         if (empty($data)) {
             return null;
         }

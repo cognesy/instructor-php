@@ -198,6 +198,30 @@ try {
 }
 ```
 
+### Errors the Provider Sends Inside the Stream
+
+Once streaming has started, the HTTP status is already `200`, so a provider that fails partway through reports it with an error event in the stream. Polyglot raises that event as an exception from `deltas()`, `final()` and `response()`, after delivering the text received before it. A truncated answer is therefore never returned as if it were complete.
+
+The exception is one of the same `ProviderException` types that a failed HTTP request raises, chosen from the error type and code in the event. An error of unknown kind becomes a `ProviderTransientException`, because the provider had already accepted the request. MiniMaxi is the exception: its `base_resp` errors raise a plain `RuntimeException`, as they do without streaming.
+
+```php
+<?php
+
+use Cognesy\Polyglot\Inference\Exceptions\ProviderException;
+
+try {
+    foreach ($stream->deltas() as $delta) {
+        echo $delta->messageChunks->textDelta();
+    }
+} catch (ProviderException $e) {
+    echo $e->isRetriable()
+        ? "\nThe provider failed, try again: {$e->getMessage()}"
+        : "\nThe request was rejected: {$e->getMessage()}";
+}
+```
+
+When you call `response()` on a streamed request, a configured `InferenceRetryPolicy` retries retriable errors for you. It does not retry while you iterate `deltas()`, since part of the answer has already been delivered.
+
 ## Use the onDelta Callback
 
 Instead of iterating over `deltas()`, you can register a callback that is invoked for each visible delta:

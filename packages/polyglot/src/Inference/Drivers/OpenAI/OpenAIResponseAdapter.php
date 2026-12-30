@@ -46,7 +46,7 @@ class OpenAIResponseAdapter implements CanTranslateInferenceResponse
     public function fromStreamDeltas(iterable $eventBodies, ?HttpResponse $responseData = null): iterable {
         $toolIdByIndex = new ToolCallIdByStreamIndex();
         foreach ($eventBodies as $eventBody) {
-            $data = $this->decodeJsonData($eventBody, 'OpenAI stream payload');
+            $data = $this->decodeStreamEvent($eventBody, 'OpenAI stream payload');
             if (empty($data)) {
                 continue;
             }

@@ -47,7 +47,7 @@ class GeminiResponseAdapter implements CanTranslateInferenceResponse
     public function fromStreamDeltas(iterable $eventBodies, ?HttpResponse $responseData = null): iterable {
         $stream = new GeminiStreamContext();
         foreach ($eventBodies as $eventBody) {
-            $data = $this->decodeJsonData($eventBody, 'Gemini stream payload');
+            $data = $this->decodeStreamEvent($eventBody, 'Gemini stream payload');
             if (empty($data)) {
                 continue;
             }

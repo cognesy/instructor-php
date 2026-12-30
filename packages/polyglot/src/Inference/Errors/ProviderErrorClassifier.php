@@ -53,6 +53,48 @@ final class ProviderErrorClassifier
         );
     }
 
+    /**
+     * Whether a decoded payload reports a failure: a non-empty top-level `error`, or an event
+     * typed `error`. Providers also send `error: null` on healthy chunks, which is not one.
+     *
+     * @param array<array-key,mixed> $payload
+     */
+    public static function isErrorPayload(array $payload): bool {
+        return !empty($payload['error']) || ($payload['type'] ?? null) === 'error';
+    }
+
+    /**
+     * Classifies an error the provider sent inside a stream. The HTTP status was already 200
+     * by then, so the kind is read from the error's own type and code. An error that names no
+     * known kind is transient: the provider had accepted the request and started answering it.
+     *
+     * @param array<array-key,mixed> $payload
+     */
+    public static function fromStreamPayload(array $payload): ProviderException {
+        [$type, $message] = self::extractErrorDetails($payload);
+        $error = match (true) {
+            is_array($payload['error'] ?? null) => $payload['error'],
+            default => $payload,
+        };
+        $code = $error['code'] ?? null;
+
+        return self::classify(
+            status: self::httpErrorStatus($code),
+            type: implode(' ', array_filter([$type, $code], is_string(...))),
+            message: $message,
+            payload: $payload,
+            requestWasAccepted: true,
+        );
+    }
+
+    private static function httpErrorStatus(mixed $code): ?int {
+        return match (true) {
+            !is_numeric($code) => null,
+            (int) $code >= 400 && (int) $code <= 599 => (int) $code,
+            default => null,
+        };
+    }
+
     private static function sanitizedHttpExceptionMessage(HttpRequestException $error): string {
         $request = $error->getRequest();
         if ($request === null) {
@@ -66,7 +108,8 @@ final class ProviderErrorClassifier
         ?int $status,
         ?string $type,
         string $message,
-        ?array $payload
+        ?array $payload,
+        bool $requestWasAccepted = false,
     ): ProviderException {
         $normalized = strtolower((string) $type);
 
@@ -92,6 +135,10 @@ final class ProviderErrorClassifier
 
         if (($status !== null && $status >= 500) || str_contains($normalized, 'overloaded') || str_contains($normalized, 'server')) {
             return new ProviderTransientException($message, $status, $payload);
+        }
+
+        if ($requestWasAccepted && $status === null) {
+            return new ProviderTransientException($message, null, $payload);
         }
 
         return new ProviderInvalidRequestException($message, $status, $payload);

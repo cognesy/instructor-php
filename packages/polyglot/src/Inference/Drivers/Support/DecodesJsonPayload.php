@@ -2,6 +2,7 @@
 
 namespace Cognesy\Polyglot\Inference\Drivers\Support;
 
+use Cognesy\Polyglot\Inference\Errors\ProviderErrorClassifier;
 use JsonException;
 use RuntimeException;
 
@@ -32,5 +33,36 @@ trait DecodesJsonPayload
         }
 
         return $decoded;
+    }
+
+    /**
+     * Decodes one stream event, raising the failure if that is what the event reports. Stream
+     * paths must decode through here: after a 200 status, an error event is the only sign that
+     * the answer was cut short.
+     *
+     * @return array<string,mixed>
+     */
+    protected function decodeStreamEvent(string $eventBody, string $context): array {
+        $data = $this->decodeJsonData($eventBody, $context);
+        $error = $this->streamErrorPayload($data);
+        if ($error !== null) {
+            throw ProviderErrorClassifier::fromStreamPayload($error);
+        }
+
+        return $data;
+    }
+
+    /**
+     * The part of a stream event that describes a failure, or null for an ordinary event.
+     * Adapters override this when their provider nests the error elsewhere.
+     *
+     * @param array<string,mixed> $data
+     * @return array<array-key,mixed>|null
+     */
+    protected function streamErrorPayload(array $data): ?array {
+        return match (true) {
+            ProviderErrorClassifier::isErrorPayload($data) => $data,
+            default => null,
+        };
     }
 }
