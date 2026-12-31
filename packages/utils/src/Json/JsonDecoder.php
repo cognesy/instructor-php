@@ -208,7 +208,8 @@ final class JsonDecoder
                     };
 
                     if ($stack === []) {
-                        $root = $value;
+                        // Text after a complete object or array must not replace it
+                        $root = is_array($root) ? $root : $value;
                         break;
                     }
 
