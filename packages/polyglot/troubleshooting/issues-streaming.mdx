@@ -25,7 +25,7 @@ $stream = Inference::using('openai')
 foreach ($stream->deltas() as $delta) {
     echo $delta->messageChunks->textDelta();
 }
-// @doctest id="1020"
+// @doctest id="abb5"
 ```
 
 Alternatively, use the `withStreaming()` method followed by `create()->stream()`:
@@ -45,7 +45,7 @@ $stream = $pending->stream();
 foreach ($stream->deltas() as $delta) {
     echo $delta->messageChunks->textDelta();
 }
-// @doctest id="2e07"
+// @doctest id="f92d"
 ```
 
 ## Do Not Consume a Stream Twice
@@ -58,7 +58,7 @@ The most common streaming mistake is attempting to iterate over `deltas()` more 
 // This will throw LogicException on the second loop
 foreach ($stream->deltas() as $delta) { /* first pass */ }
 foreach ($stream->deltas() as $delta) { /* throws! */ }
-// @doctest id="f633"
+// @doctest id="cbe0"
 ```
 
 If you need to replay the stream content, enable the memory cache policy before creating the request:
@@ -74,7 +74,7 @@ $inference = Inference::using('openai')
     ->withResponseCachePolicy(ResponseCachePolicy::Memory)
     ->withMessages(Messages::fromString('Write a haiku.'))
     ->withStreaming(true);
-// @doctest id="047a"
+// @doctest id="b461"
 ```
 
 ## Collect the Full Response After Streaming
@@ -100,7 +100,7 @@ foreach ($stream->deltas() as $delta) {
 // Get the finalized response (assembled from all deltas)
 $response = $stream->final();
 echo "\n\nTotal tokens: " . $response->usage()->total() . "\n";
-// @doctest id="b1fc"
+// @doctest id="0c54"
 ```
 
 If you only need the final response and do not need to process deltas, call `final()` directly -- it will drain the stream internally.
@@ -121,7 +121,7 @@ foreach ($stream->deltas() as $delta) {
     }
     flush();
 }
-// @doctest id="f4bc"
+// @doctest id="390a"
 ```
 
 For web applications, also ensure that your web server is not buffering the response. Common server-side buffering sources:
@@ -163,7 +163,7 @@ foreach ($stream->deltas() as $delta) {
     echo $delta->messageChunks->textDelta();
     flush();
 }
-// @doctest id="a964"
+// @doctest id="0a31"
 ```
 
 The `idleTimeout` is particularly important for streaming. It controls how long the client waits for the next chunk before giving up. If a model pauses while generating (for example, during complex reasoning), a short idle timeout will cause the stream to terminate prematurely.
@@ -198,7 +198,7 @@ try {
         echo "Partial content received: " . strlen($content) . " characters\n";
     }
 }
-// @doctest id="ea52"
+// @doctest id="1b66"
 ```
 
 ### Errors the Provider Sends Inside the Stream
@@ -221,7 +221,7 @@ try {
         ? "\nThe provider failed, try again: {$e->getMessage()}"
         : "\nThe request was rejected: {$e->getMessage()}";
 }
-// @doctest id="0a52"
+// @doctest id="ce7b"
 ```
 
 When you call `response()` on a streamed request, a configured `InferenceRetryPolicy` retries retriable errors for you. It does not retry while you iterate `deltas()`, since part of the answer has already been delivered.
@@ -247,7 +247,7 @@ $stream->onDelta(function ($delta) {
 
 // Drain the stream to trigger all callbacks
 $stream->all();
-// @doctest id="b64c"
+// @doctest id="9d7f"
 ```
 
 ## Use Functional Stream Operations
@@ -271,7 +271,7 @@ $content = $stream->reduce(
 );
 
 echo $content;
-// @doctest id="255a"
+// @doctest id="aa0f"
 ```
 
 ## Fallback to Non-Streaming
@@ -301,7 +301,7 @@ function getResponse(string $prompt, bool $preferStreaming = true): string {
 
     return $inference->get();
 }
-// @doctest id="92d6"
+// @doctest id="2784"
 ```
 
 ## Verify Model Supports Streaming

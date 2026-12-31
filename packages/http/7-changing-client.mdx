@@ -17,6 +17,8 @@ The default driver is `curl`, which requires no additional dependencies since th
 
 The cURL driver provides zero-dependency HTTP support. It uses PHP's native cURL extension with automatic HTTP/1.1 and HTTP/2 negotiation, full header parsing, streaming support, and built-in SSL verification. This is the best choice for quick starts and lightweight applications.
 
+Each driver instance keeps its connections open and reuses them, so later requests to the same host skip the TCP and TLS handshakes. To benefit, keep one client and send your requests through it instead of building a new client for each request.
+
 ### GuzzleDriver
 
 Guzzle is a mature, feature-rich HTTP client with its own middleware ecosystem, PSR-7 message support, and excellent streaming capabilities. Use it when you need Guzzle-specific features or when your project already depends on it.
@@ -43,7 +45,7 @@ $client = HttpClient::fromConfig(new HttpClientConfig(driver: 'symfony'));
 
 // Use cURL (default)
 $client = HttpClient::fromConfig(new HttpClientConfig(driver: 'curl'));
-// @doctest id="0413"
+// @doctest id="2554"
 ```
 
 ### Via the Builder
@@ -57,7 +59,7 @@ use Cognesy\Http\Creation\HttpClientBuilder;
 $client = (new HttpClientBuilder())
     ->withConfig(new HttpClientConfig(driver: 'guzzle'))
     ->create();
-// @doctest id="e5af"
+// @doctest id="96fd"
 ```
 
 ### Injecting a Driver Directly
@@ -70,7 +72,7 @@ use Cognesy\Http\Creation\HttpClientBuilder;
 $client = (new HttpClientBuilder())
     ->withDriver($myCustomDriver)
     ->create();
-// @doctest id="301c"
+// @doctest id="aa8b"
 ```
 
 Or use the static shorthand:
@@ -79,7 +81,7 @@ Or use the static shorthand:
 use Cognesy\Http\HttpClient;
 
 $client = HttpClient::fromDriver($myCustomDriver);
-// @doctest id="b659"
+// @doctest id="cbde"
 ```
 
 ## Reusing a Vendor Client Instance
@@ -98,7 +100,7 @@ $guzzle = new Client([
 $client = (new HttpClientBuilder())
     ->withClientInstance('guzzle', $guzzle)
     ->create();
-// @doctest id="4380"
+// @doctest id="fd0a"
 ```
 
 The `withClientInstance()` method selects the driver by name and passes your vendor client to it, so the driver uses your instance instead of creating its own.
@@ -111,7 +113,7 @@ use Symfony\Component\HttpClient\HttpClient as SymfonyHttpClient;
 $client = (new HttpClientBuilder())
     ->withClientInstance('symfony', SymfonyHttpClient::create(['timeout' => 30]))
     ->create();
-// @doctest id="24d2"
+// @doctest id="a737"
 ```
 
 ## Using the Mock Driver
@@ -131,7 +133,7 @@ $client = (new HttpClientBuilder())
         );
     })
     ->create();
-// @doctest id="3825"
+// @doctest id="f43a"
 ```
 
 ## Request Code Stays the Same
@@ -148,7 +150,7 @@ $response = $client->send(new HttpRequest(
 ))->get();
 
 echo $response->body();
-// @doctest id="1d8b"
+// @doctest id="adf5"
 ```
 
 This code works identically with cURL, Guzzle, Symfony, or the mock driver.
