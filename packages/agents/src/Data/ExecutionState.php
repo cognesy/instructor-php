@@ -238,24 +238,28 @@ final readonly class ExecutionState
     // SERIALIZATION ///////////////////////////////////////
 
     public function toArray(): array {
+        $table = StepMessageTable::forSteps(...$this->recordedAndCurrentSteps());
         return [
             'executionId' => $this->executionId->value,
             'status' => $this->status->value,
             'startedAt' => $this->startedAt->format('Y-m-d\TH:i:s.uP'),
             'completedAt' => $this->completedAt?->format('Y-m-d\TH:i:s.uP'),
-            'stepExecutions' => $this->stepExecutions->toArray(),
+            'messages' => $table->toArray(),
+            'stepExecutions' => $this->stepExecutions->toArray($table),
             'continuation' => $this->continuation->toArray(),
             'currentStepStartedAt' => $this->currentStepStartedAt?->format('Y-m-d\TH:i:s.uP'),
-            'currentStep' => $this->currentStep?->toArray(),
+            'currentStep' => $this->currentStep?->toArray($table),
         ];
     }
 
+    /** Also reads the earlier format, in which every step carries its messages in full. */
     public static function fromArray(array $data): self {
+        $table = StepMessageTable::fromArray($data['messages'] ?? []);
         $currentStep = match (true) {
             !isset($data['currentStep']) => null,
             !is_array($data['currentStep']) => null,
             $data['currentStep'] === [] => null,
-            default => AgentStep::fromArray($data['currentStep']),
+            default => AgentStep::fromArray($data['currentStep'], $table),
         };
 
         $status = match (true) {
@@ -268,7 +272,7 @@ final readonly class ExecutionState
             status: $status,
             startedAt: self::makeDateTime('startedAt', $data, new DateTimeImmutable()),
             completedAt: self::makeDateTime('completedAt', $data, null),
-            stepExecutions: StepExecutions::fromArray($data['stepExecutions'] ?? []),
+            stepExecutions: StepExecutions::fromArray($data['stepExecutions'] ?? [], $table),
             continuation: ExecutionContinuation::fromArray($data['continuation'] ?? []),
             currentStepStartedAt: self::makeDateTime('currentStepStartedAt', $data),
             currentStep: $currentStep,
@@ -276,6 +280,18 @@ final readonly class ExecutionState
     }
 
     // PRIVATE HELPERS ///////////////////////////////////////
+
+    /** @return list<AgentStep> */
+    private function recordedAndCurrentSteps(): array {
+        $recorded = array_map(
+            static fn (StepExecution $stepExecution): AgentStep => $stepExecution->step(),
+            $this->stepExecutions->all(),
+        );
+        return match ($this->currentStep) {
+            null => $recorded,
+            default => [...$recorded, $this->currentStep],
+        };
+    }
 
     private function ensureCurrentStep(): AgentStep {
         return $this->currentStep ?? AgentStep::empty();

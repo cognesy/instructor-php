@@ -40,6 +40,7 @@ use Cognesy\Agents\Tool\Contracts\ToolInterface;
 use Cognesy\Agents\Tool\ToolExecutor;
 use Cognesy\Events\Contracts\CanAcceptEventHandler;
 use Cognesy\Events\Contracts\CanHandleEvents;
+use Cognesy\Events\Support\ListenerGate;
 use Cognesy\Logging\EventLog;
 use Cognesy\Messages\ToolCall;
 use Cognesy\Polyglot\Inference\Data\InferenceUsage;
@@ -421,7 +422,14 @@ readonly class AgentLoop implements CanControlAgentLoop, CanAcceptEventHandler
 
     // EVENT EMISSION ////////////////////////////////////////
 
+    // The two "started" events carry the whole conversation. Listeners can join a built loop at any
+    // time (onEvent(), wiretap()), so each emission asks whether anyone wants the event.
+
     private function emitExecutionStarted(AgentState $state, int $availableTools): void {
+        if (!ListenerGate::wants($this->events, AgentExecutionStarted::class)) {
+            return;
+        }
+
         $event = new AgentExecutionStarted(
             agentId: $state->agentId()->toString(),
             executionId: $state->execution()?->executionId()->toString() ?? '',
@@ -435,6 +443,10 @@ readonly class AgentLoop implements CanControlAgentLoop, CanAcceptEventHandler
     }
 
     private function emitStepStarted(AgentState $state): void {
+        if (!ListenerGate::wants($this->events, AgentStepStarted::class)) {
+            return;
+        }
+
         $event = new AgentStepStarted(
             agentId: $state->agentId()->toString(),
             executionId: $state->execution()?->executionId()->toString() ?? '',

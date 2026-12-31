@@ -293,12 +293,27 @@ expect($restored->status())->toBe($state->status());
 
 This is the foundation for session persistence. The `SessionStore` implementations use `toArray()` / `fromArray()` to save and restore agent state between requests or across process boundaries.
 
+### Step Messages Are Stored Once
+
+A step's input is the whole conversation so far, so most messages belong to many steps. `ExecutionState::toArray()` writes each distinct message once, under `messages`, and every step refers to them by position:
+
+```php
+$data = $state->toArray()['execution'];
+
+$data['messages'];                                          // every distinct message, once
+$data['stepExecutions'][1]['step']['messagePositions'];     // ['inputMessages' => [0, 1, 2], 'outputMessages' => [3], ...]
+```
+
+`AgentState::fromArray()` puts the messages back into the steps, so `$step->inputMessages()` works as before. It also reads data saved by earlier versions, where each step carried its messages in full. Calling `toArray()` directly on an `AgentStep` or `StepExecution` still writes the messages in full, because there is no execution to hold them.
+
+An earlier version of the library can load data saved in this format, but its steps come back without messages. The conversation itself is stored in the context and is not affected.
+
 ### Serialization Scope
 
 | Object | `toArray()` | `fromArray()` |
 |---|---|---|
 | `AgentState` | Full state including context and execution | Restores all fields |
-| `ExecutionState` | Execution ID, status, timing, steps, continuation | Restores all fields |
+| `ExecutionState` | Execution ID, status, timing, distinct step messages, steps, continuation | Restores all fields |
 | `AgentStep` | Step ID, messages, inference response, tool executions, errors | Restores all fields |
 | `StepExecution` | Step data, continuation, timing | Restores all fields |
 | `ToolExecution` | Tool call, result/error, timing | Restores all fields |

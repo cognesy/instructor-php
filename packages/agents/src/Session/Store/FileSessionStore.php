@@ -59,8 +59,7 @@ final class FileSessionStore implements CanStoreSessions
                 throw new SessionNotFoundException("Session not found: '{$id}'");
             }
 
-            $storedData = $this->readFile($filePath);
-            $storedVersion = $storedData['header']['version'] ?? 0;
+            $storedVersion = $this->storedVersion($filePath);
             if ($storedVersion !== $session->version()) {
                 throw new SessionConflictException("Version conflict for session '{$id}'");
             }
@@ -139,6 +138,11 @@ final class FileSessionStore implements CanStoreSessions
         return $data;
     }
 
+    /** Separate from save(), so the decoded file is freed before the new version is encoded. */
+    private function storedVersion(string $filePath): int {
+        return $this->readFile($filePath)['header']['version'] ?? 0;
+    }
+
     private function validateSessionData(string $filePath, array $data): void {
         if (!isset($data['header']) || !is_array($data['header'])) {
             throw new InvalidSessionFileException($filePath, 'Missing or invalid header');
@@ -161,7 +165,7 @@ final class FileSessionStore implements CanStoreSessions
     }
 
     private function atomicWrite(string $filePath, AgentSession $session): void {
-        $json = json_encode($session->toArray(), JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR);
+        $json = json_encode($session->toArray(), JSON_THROW_ON_ERROR);
         $tmpPath = $filePath . '.tmp.' . getmypid();
         if (file_put_contents($tmpPath, $json) === false) {
             throw new InvalidSessionFileException($filePath, 'Failed to write temp file');

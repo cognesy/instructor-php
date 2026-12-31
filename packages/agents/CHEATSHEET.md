@@ -42,6 +42,7 @@ For narrative guidance and examples, use `packages/agents/docs/*.md`.
   - checkpoints preserve microsecond timestamps. Serialized tool executions carry `resultEncoding: json`; hydration decodes only explicitly marked results. Unmarked `result` values retain the raw-value hydration contract, so legacy JSON-encoded snapshots need an explicit migration rather than guessing from their text.
 - `Data\ExecutionState`
   - per-execution transient state (`executionId`, status, steps, continuation)
+  - `toArray()` writes each distinct step message once under `messages`; steps refer to them by `messagePositions`. `fromArray()` also reads the earlier format with full messages in every step.
 - `Data\AgentStep`
   - one loop step snapshot (`inputMessages`, `outputMessages`, `inferenceResponse`, `toolExecutions`, `errors`)
 - `Data\StepExecution`

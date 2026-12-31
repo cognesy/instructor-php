@@ -171,12 +171,11 @@ final readonly class AgentStep
 
     // SERIALIZATION ///////////////////////////////////////////////
 
-    public function toArray(): array {
+    /** With a table, the step's messages are written as positions in it instead of in full. */
+    public function toArray(?StepMessageTable $table = null): array {
         return [
             'id' => $this->id->value,
-            'inputMessages' => $this->inputMessages->toArray(),
-            'outputMessages' => $this->outputMessages->toArray(),
-            'historyMessages' => $this->historyMessages->toArray(),
+            ...$this->messagesToArray($table),
             'requestedToolCalls' => $this->requestedToolCalls->toArray(),
             'toolExecutions' => $this->toolExecutions->toArray(),
             'errors' => array_map(
@@ -190,15 +189,11 @@ final readonly class AgentStep
         ];
     }
 
-    public static function fromArray(array $data): self {
+    public static function fromArray(array $data, ?StepMessageTable $table = null): self {
         $inferenceResponse = self::hydrateInferenceResponse($data);
         return new self(
-            inputMessages: isset($data['inputMessages'])
-                ? Messages::fromArray($data['inputMessages'])
-                : Messages::empty(),
-            outputMessages: isset($data['outputMessages'])
-                ? Messages::fromArray($data['outputMessages'])
-                : Messages::empty(),
+            inputMessages: self::hydrateMessages($data, 'inputMessages', $table),
+            outputMessages: self::hydrateMessages($data, 'outputMessages', $table),
             inferenceResponse: $inferenceResponse,
             toolExecutions: isset($data['toolExecutions'])
                 ? ToolExecutions::fromArray($data['toolExecutions'])
@@ -207,9 +202,7 @@ final readonly class AgentStep
                 ? ToolCalls::fromArray($data['requestedToolCalls'])
                 : null,
             errors: ErrorList::fromArray($data['errors'] ?? []),
-            historyMessages: isset($data['historyMessages'])
-                ? Messages::fromArray($data['historyMessages'])
-                : null,
+            historyMessages: self::hydrateMessages($data, 'historyMessages', $table),
             id: isset($data['id']) ? new AgentStepId($data['id']) : null,
         );
     }
@@ -238,6 +231,31 @@ final readonly class AgentStep
         }
 
         return AgentStepType::FinalResponse;
+    }
+
+    private function messagesToArray(?StepMessageTable $table): array {
+        if ($table === null) {
+            return [
+                'inputMessages' => $this->inputMessages->toArray(),
+                'outputMessages' => $this->outputMessages->toArray(),
+                'historyMessages' => $this->historyMessages->toArray(),
+            ];
+        }
+
+        return ['messagePositions' => [
+            'inputMessages' => $table->positionsOf($this->inputMessages),
+            'outputMessages' => $table->positionsOf($this->outputMessages),
+            'historyMessages' => $table->positionsOf($this->historyMessages),
+        ]];
+    }
+
+    private static function hydrateMessages(array $data, string $key, ?StepMessageTable $table): ?Messages {
+        return match (true) {
+            isset($data['messagePositions'][$key]) => ($table ?? StepMessageTable::fromArray([]))
+                ->messagesAt($data['messagePositions'][$key]),
+            isset($data[$key]) => Messages::fromArray($data[$key]),
+            default => null,
+        };
     }
 
     private static function hydrateInferenceResponse(array $data): InferenceResponse {

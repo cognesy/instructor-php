@@ -4,6 +4,7 @@ namespace Cognesy\Agents\Collections;
 
 use Cognesy\Agents\Data\AgentStep;
 use Cognesy\Agents\Data\StepExecution;
+use Cognesy\Agents\Data\StepMessageTable;
 use Cognesy\Polyglot\Inference\Data\InferenceUsage;
 use Cognesy\Utils\Exceptions\ErrorList;
 
@@ -86,16 +87,16 @@ final readonly class StepExecutions
 
     // SERIALIZATION /////////////////////////////////////////////////////
 
-    public function toArray(): array {
+    public function toArray(?StepMessageTable $table = null): array {
         return array_map(
-            static fn (StepExecution $result): array => $result->toArray(),
+            static fn (StepExecution $result): array => $result->toArray($table),
             $this->items,
         );
     }
 
-    public static function fromArray(array $data): self {
+    public static function fromArray(array $data, ?StepMessageTable $table = null): self {
         $items = array_map(
-            static fn (array $resultData): StepExecution => StepExecution::fromArray($resultData),
+            static fn (array $resultData): StepExecution => StepExecution::fromArray($resultData, $table),
             $data,
         );
         return new self($items);

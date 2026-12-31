@@ -88,10 +88,10 @@ final readonly class StepExecution
 
     // SERIALIZATION ///////////////////////////////////////
 
-    public function toArray(): array {
+    public function toArray(?StepMessageTable $table = null): array {
         return [
             'id' => $this->id->value,
-            'step' => $this->step->toArray(),
+            'step' => $this->step->toArray($table),
             'continuation' => $this->continuation->toArray(),
             'startedAt' => $this->startedAt->format('Y-m-d\TH:i:s.uP'),
             'completedAt' => $this->completedAt->format('Y-m-d\TH:i:s.uP'),
@@ -99,9 +99,9 @@ final readonly class StepExecution
         ];
     }
 
-    public static function fromArray(array $data): self {
+    public static function fromArray(array $data, ?StepMessageTable $table = null): self {
         return new self(
-            step: AgentStep::fromArray($data['step'] ?? []),
+            step: AgentStep::fromArray($data['step'] ?? [], $table),
             continuation: ExecutionContinuation::fromArray($data['continuation'] ?? []),
             startedAt: new DateTimeImmutable($data['startedAt'] ?? 'now'),
             completedAt: new DateTimeImmutable($data['completedAt'] ?? 'now'),
