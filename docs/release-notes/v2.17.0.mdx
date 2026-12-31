@@ -1,0 +1,95 @@
+---
+title: 'v2.17.0'
+---
+
+v2.17.0 makes requests, streams, and long agent runs faster and lighter, and stops a stream that
+fails partway from passing as a complete answer. It also adds Nipux to Polyglot.
+
+## Performance
+
+### Connections are reused
+
+The default curl driver opened a new connection for every request. It now keeps connections open and
+reuses them, so later requests to the same host skip the TCP and TLS handshakes. In a test of 40
+HTTPS calls to a local server, the time per call fell from 1.6 ms to 0.24 ms. Real providers are
+further away, so each skipped handshake should save more.
+
+Connections belong to the driver. To benefit, keep one client and send your requests through it
+instead of building a new one for each request. See
+[Changing the client](https://docs.instructorphp.com/packages/http/7-changing-client).
+
+### Smaller agent sessions
+
+A saved agent run stored a full copy of the conversation with every step, so sessions grew with the
+square of the number of steps. Each message is now stored once. With 4 KB tool results and
+`FileSessionStore`:
+
+| 100-step run | v2.16.0 | v2.17.0 |
+|---|---|---|
+| Session file | 37 MB | 2 MB |
+| Save | 144 ms | 12 ms |
+| Load | 158 ms | 13 ms |
+| Peak memory when loading | 101 MB | 16 MB |
+
+Under PHP's default 128 MB memory limit, a finished 150-step run could not be saved. Runs of 800
+steps now can.
+
+### Faster agent loop and streaming
+
+- The agent loop no longer copies the whole conversation into events nobody listens to. The loop's
+  own overhead for a 400-step run is about half of what it was.
+- Streaming a 200 KB structured output takes about 30% less processing time.
+- Long events that arrive in small pieces are no longer searched from the start on every piece.
+- Recording streamed HTTP responses with secret redaction is much faster: a stream of 1,131 events
+  took 13 seconds to process and now takes 5 ms.
+
+## Streaming Fixes
+
+### Provider errors inside a stream
+
+A provider that fails after streaming has started reports it with an error event, because the HTTP
+status has already been sent. Polyglot ignored those events: the partial text was returned as a
+complete answer, and Instructor could build an object from it.
+
+`deltas()`, `final()`, and `response()` now throw a `ProviderException` after delivering the text
+received so far, and the attempt is recorded as failed. When you call `response()`, a configured
+retry policy retries temporary failures. See
+[Errors the provider sends inside the stream](https://docs.instructorphp.com/packages/polyglot/troubleshooting/issues-streaming).
+
+### Line endings split across chunks
+
+`EventSourceStream` no longer cuts an event in two when a `\r\n` line ending is split between two
+chunks.
+
+## Providers
+
+### Nipux
+
+The new `nipux` driver and preset connect Polyglot to the Nipux Blitz-1 model, with streaming, tools,
+structured output, and reasoning:
+
+```php
+$answer = Inference::using('nipux')
+    ->withMessages(Messages::fromString('What is the capital of France?'))
+    ->get()
+    ->content()
+    ->toString();
+```
+
+Set `NIPUX_API_KEY` to use it. Use this driver rather than `openai-compatible`: Nipux needs nullable
+fields described in its own way, and otherwise invents values for missing ones.
+
+## Upgrade Notes
+
+- **Failed streams now throw.** Code that checked for the `error` finish reason from OpenRouter,
+  Cohere, or the Responses API should catch `ProviderException` instead. MiniMax errors are raised as
+  a `RuntimeException`, as they already were without streaming.
+- **Saved agent sessions use a new format.** Sessions saved by earlier versions load as before. If you
+  go back to an earlier version, sessions saved by v2.17.0 still load with the full conversation, but
+  their recorded steps have no messages. `FileSessionStore` files are now compact JSON.
+- **`ExecutionState::toArray()` has a new shape.** Messages are listed once under `messages`, and steps
+  refer to them by position. Code that reads this array directly needs updating. See
+  [State internals](https://docs.instructorphp.com/packages/agents/11-state-internals).
+- **Unused code was removed.** The `JsonBuffer`, `ToolsBuffer`, and `TextBuffer` classes in Instructor
+  are gone, along with three protected methods of `EventStreamReader` in Polyglot:
+  `shouldFlushImplicitBoundary()`, `hasDataLine()`, and `isStandaloneDataEvent()`.
