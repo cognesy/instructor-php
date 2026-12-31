@@ -85,6 +85,7 @@ Polyglot ships with the following driver types:
 | `mistral` | Mistral AI |
 | `openrouter` | OpenRouter |
 | `openresponses` | Open Responses |
+| `nipux` | Nipux (Blitz-1) |
 | `perplexity` | Perplexity |
 | `qwen` | Qwen |
 | `sambanova` | SambaNova |

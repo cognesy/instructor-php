@@ -1,0 +1,34 @@
+schemaVersion: 1
+version: '2026-09-11'
+profile:
+  driver: nipux
+  model: blitz-1
+  status: supported
+  limits:
+    contextWindow: 262144
+  modalities:
+    inputText: supported
+    inputImage: supported
+    inputAudio: unsupported
+    outputText: supported
+  capabilities:
+    streaming: supported
+    tools: supported
+    toolChoice: supported
+    jsonObject: supported
+    jsonSchema: supported
+    responseFormatWithTools: supported
+    toolsWithReasoning: supported
+    reasoning:
+      selections:
+        - effort
+        - disabled
+      efforts:
+        - requested: low
+          provider: low
+        - requested: high
+          provider: high
+        - requested: xhigh
+          provider: xhigh
+      default: disabled
+  source: upstream-reviewed

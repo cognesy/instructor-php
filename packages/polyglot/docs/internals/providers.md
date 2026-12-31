@@ -155,6 +155,7 @@ Supported inference drivers:
 | `openai-responses` | spec: `OpenResponsesBodyFormat` + `OpenAIResponsesRequestAdapter` | OpenAI Responses API |
 | `qwen` | spec: `QwenBodyFormat` | Qwen3.8-Max; tools and JSON Output, with model-specific JSON Schema support |
 | `openresponses` | spec: `OpenResponsesBodyFormat` + `OpenResponsesRequestAdapter` | Open Responses API |
+| `nipux` | spec: `NipuxBodyFormat` + `OpenAICompatibleReasoningAdapter` | Nipux Blitz-1 (strict schemas, `reasoning_content`) |
 | `openrouter` | spec: `OpenRouterBodyFormat` | OpenRouter |
 | `perplexity` | spec: `PerplexityBodyFormat` | Perplexity |
 | `sambanova` | spec: `SambaNovaBodyFormat` | SambaNova |

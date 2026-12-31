@@ -199,6 +199,7 @@ Polyglot ships with drivers for the following LLM providers:
 - **MiniMaxi** -- MiniMax models (native and OpenAI compatible)
 - **Mistral** -- Mistral AI models
 - **Moonshot** -- Kimi models
+- **Nipux** -- Nipux Blitz-1 diffusion model
 - **Ollama** -- Self-hosted open source models
 - **OpenAI** -- GPT models family (Chat Completions API)
 - **OpenAI Responses** -- OpenAI Responses API

@@ -434,8 +434,8 @@ it('keeps the wire-equivalence classes of the providers exactly as they are', fu
     // providers already are identical, which is what makes the refactor safe. The smaller
     // groups below make the same claim for their shared wire contracts.
     //
-    // 'openai' sits alone because it renders strict JSON Schemas in OpenAI's strict subset (all
-    // properties required, explicit null types); 'azure' shares that body and differs only by
+    // 'openai' and 'nipux' render strict JSON Schemas in OpenAI's strict subset (all properties
+    // required, explicit null types) and differ only in how they read responses; 'azure' shares that body and differs only by
     // its URL rewrite, as 'bedrock-openai' does against the OpenAI-compatible group. 'meta' is the deliberate near-miss -- identical to plain
     // OpenAI on six of the seven requests, differing only on json_object, which is precisely
     // why that variant was added. Under the original single-request fixture 'meta' fell into
@@ -457,7 +457,7 @@ it('keeps the wire-equivalence classes of the providers exactly as they are', fu
         ['meta'],
         ['minimaxi'],
         ['mistral'],
-        ['openai'],
+        ['nipux', 'openai'],
         ['openai-responses', 'openresponses', 'subq-responses'],
         ['perplexity'],
         ['qwen'],

@@ -318,6 +318,7 @@ For reference, Polyglot bundles the following inference drivers:
 | `meta` | spec: `MetaBodyFormat` |
 | `minimaxi` | spec: `MinimaxiBodyFormat` |
 | `mistral` | spec: `MistralBodyFormat` |
+| `nipux` | spec: `NipuxBodyFormat` + `OpenAICompatibleReasoningAdapter` |
 | `openai` | spec: `OpenAIBodyFormat` |
 | `openai-responses` | spec: `OpenResponsesBodyFormat` + `OpenAIResponsesRequestAdapter` |
 | `openresponses` | spec: `OpenResponsesBodyFormat` + `OpenResponsesRequestAdapter` |

@@ -43,6 +43,7 @@ function rfGoldenBodyFormats(): array {
         'meta' => \Cognesy\Polyglot\Inference\Drivers\Meta\MetaBodyFormat::class,
         'minimaxi' => \Cognesy\Polyglot\Inference\Drivers\Minimaxi\MinimaxiBodyFormat::class,
         'mistral' => \Cognesy\Polyglot\Inference\Drivers\Mistral\MistralBodyFormat::class,
+        'nipux' => \Cognesy\Polyglot\Inference\Drivers\Nipux\NipuxBodyFormat::class,
         'openai' => OpenAIBodyFormat::class,
         'openai-compatible' => \Cognesy\Polyglot\Inference\Drivers\OpenAICompatible\OpenAICompatibleBodyFormat::class,
         'openrouter' => \Cognesy\Polyglot\Inference\Drivers\OpenRouter\OpenRouterBodyFormat::class,

@@ -322,6 +322,7 @@ Polyglot includes built-in drivers for the following providers:
 | `openrouter` | OpenRouter |
 | `together` | Together AI |
 | `ollama` | Ollama (local) |
+| `nipux` | Nipux (Blitz-1) |
 | `perplexity` | Perplexity |
 | `cerebras` | Cerebras |
 | `sambanova` | SambaNova |

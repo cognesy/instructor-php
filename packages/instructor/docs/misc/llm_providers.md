@@ -55,6 +55,7 @@ The following providers have built-in presets:
 | Mistral | `mistral` |
 | Moonshot / Kimi | `moonshot-kimi` |
 | Ollama | `ollama` |
+| Nipux | `nipux` |
 | OpenAI | `openai` |
 | OpenAI Responses | `openai-responses` |
 | OpenRouter | `openrouter` |

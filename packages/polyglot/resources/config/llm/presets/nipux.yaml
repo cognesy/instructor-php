@@ -1,0 +1,6 @@
+driver: nipux
+apiUrl: 'https://api.nipux.com/v1'
+apiKey: '${NIPUX_API_KEY}'
+endpoint: /chat/completions
+model: blitz-1
+maxTokens: 16384

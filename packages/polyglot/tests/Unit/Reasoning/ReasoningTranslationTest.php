@@ -52,6 +52,8 @@ it('maps evidence-backed provider wire families from exact offering records', fu
     'Grok effort' => ['xai', 'grok-4.6', ReasoningWireFormat::NamedEffort, ReasoningSelection::effort(ReasoningEffort::Medium), ['reasoning_effort' => 'medium']],
     'SubQ Chat effort' => ['subq', 'subq-savant-1.4', ReasoningWireFormat::NamedEffort, ReasoningSelection::effort(ReasoningEffort::Low), ['reasoning_effort' => 'low']],
     'SubQ Responses effort' => ['subq-responses', 'subq-savant-1.4', ReasoningWireFormat::OpenResponses, ReasoningSelection::effort(ReasoningEffort::Max), ['reasoning' => ['effort' => 'max']]],
+    'Nipux effort' => ['nipux', 'blitz-1', ReasoningWireFormat::NamedEffort, ReasoningSelection::effort(ReasoningEffort::XHigh), ['reasoning_effort' => 'xhigh']],
+    'Nipux disabled' => ['nipux', 'blitz-1', ReasoningWireFormat::NamedEffort, ReasoningSelection::disabled(), ['reasoning_effort' => 'none']],
     'OpenRouter budget' => ['openrouter', 'openai/gpt-oss-120b', ReasoningWireFormat::OpenRouter, ReasoningSelection::budget(2048), ['reasoning' => ['max_tokens' => 2048]]],
 ]);
 

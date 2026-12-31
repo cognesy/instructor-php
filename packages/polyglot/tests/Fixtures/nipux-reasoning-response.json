@@ -1,0 +1,30 @@
+{
+  "id": "chatcmpl-recorded",
+  "object": "chat.completion",
+  "created": 1798611486,
+  "model": "blitz-1",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "391",
+        "refusal": null,
+        "reasoning_content": "17*23 = 391."
+      },
+      "logprobs": null,
+      "finish_reason": "stop"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 34,
+    "completion_tokens": 16,
+    "total_tokens": 50,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 12
+    }
+  }
+}

@@ -45,6 +45,7 @@ use Cognesy\Polyglot\Inference\Drivers\Meta\MetaBodyFormat;
 use Cognesy\Polyglot\Inference\Drivers\Minimaxi\MinimaxiBodyFormat;
 use Cognesy\Polyglot\Inference\Drivers\Minimaxi\MinimaxiResponseAdapter;
 use Cognesy\Polyglot\Inference\Drivers\Mistral\MistralBodyFormat;
+use Cognesy\Polyglot\Inference\Drivers\Nipux\NipuxBodyFormat;
 use Cognesy\Polyglot\Inference\Drivers\OpenAI\OpenAIBodyFormat;
 use Cognesy\Polyglot\Inference\Drivers\OpenAICompatible\OpenAICompatibleBodyFormat;
 use Cognesy\Polyglot\Inference\Drivers\OpenAICompatible\OpenAICompatibleReasoningAdapter;
@@ -207,6 +208,11 @@ final class InferenceDriverRegistry implements CanProvideInferenceDrivers
             ),
             'mistral' => new InferenceDriverSpec(
                 bodyFormat: MistralBodyFormat::class,
+                reasoningWireFormat: ReasoningWireFormat::NamedEffort,
+            ),
+            'nipux' => new InferenceDriverSpec(
+                bodyFormat: NipuxBodyFormat::class,
+                responseAdapter: OpenAICompatibleReasoningAdapter::class,
                 reasoningWireFormat: ReasoningWireFormat::NamedEffort,
             ),
             'openai' => new InferenceDriverSpec(
