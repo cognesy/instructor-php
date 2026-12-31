@@ -28,8 +28,8 @@
   },
   "require": {
     "php": "^8.3",
-    "cognesy/instructor-utils": "^2.16",
-    "cognesy/instructor-templates": "^2.16"
+    "cognesy/instructor-utils": "^2.17",
+    "cognesy/instructor-templates": "^2.17"
   },
   "require-dev": {
     "pestphp/pest": "^4.0"
