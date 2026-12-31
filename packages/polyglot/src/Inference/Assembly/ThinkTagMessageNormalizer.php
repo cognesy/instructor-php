@@ -18,8 +18,11 @@ final class ThinkTagMessageNormalizer
 
         $content = $message->content()->toString();
         $start = strpos($content, self::START_TAG);
+        if ($start === false) {
+            return $message;
+        }
         $end = strpos($content, self::END_TAG);
-        if ($start === false || $end === false || $end <= $start) {
+        if ($end === false || $end <= $start) {
             return $message;
         }
 

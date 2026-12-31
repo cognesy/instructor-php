@@ -78,3 +78,32 @@ it('scales linearly on event-only input with no blank separators', function () {
     // rescan when it returns.
     expect($large)->toBeLessThan(max($small, 2.0) * 16);
 });
+
+it('scales linearly on one large event that arrives in many chunks', function () {
+    $timeFor = function (int $kilobytes): float {
+        $payload = '{"b64":"' . str_repeat('A', $kilobytes * 1024) . '"}';
+        $chunks = str_split("data: {$payload}\n\n", 256);
+        $start = hrtime(true);
+        $events = iterator_to_array(sseReader()->eventsFrom($chunks), false);
+        $elapsed = (hrtime(true) - $start) / 1e6;
+        expect($events)->toBe([$payload]);
+
+        return $elapsed;
+    };
+
+    $timeFor(64); // warm up
+
+    // Searching the whole unfinished line again for every chunk grew ~64x for this ratio.
+    expect($timeFor(2048))->toBeLessThan(max($timeFor(256), 1.0) * 16);
+});
+
+it('passes a single data line to the parser with its leading spaces removed', function (string $body) {
+    $seen = [];
+    $reader = new EventStreamReader(new EventDispatcher(), function (string $line) use (&$seen): string {
+        $seen[] = $line;
+        return $line;
+    });
+    iterator_to_array($reader->eventsFrom([$body]), false);
+
+    expect($seen)->toBe(['data: x']);
+})->with(["data: x\n\n", "data:x\n\n", "data:   x\n\n", "id: 1\ndata: x\n\n"]);

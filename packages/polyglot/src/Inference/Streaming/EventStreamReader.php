@@ -118,12 +118,15 @@ class EventStreamReader
         $lineStart = 0;
 
         foreach ($stream as $chunk) {
+            // What is already buffered holds no newline, so only the new bytes are searched.
+            $searchFrom = strlen($buffer);
             $buffer .= $chunk;
             $bufferLength = strlen($buffer);
 
-            while (false !== ($pos = strpos($buffer, "\n", $lineStart))) {
+            while (false !== ($pos = strpos($buffer, "\n", $searchFrom))) {
                 yield substr($buffer, $lineStart, $pos - $lineStart + 1);
                 $lineStart = $pos + 1;
+                $searchFrom = $lineStart;
             }
 
             if ($lineStart === $bufferLength) {
@@ -154,9 +157,8 @@ class EventStreamReader
         // The implicit-boundary heuristic asks two questions of the lines buffered so far.
         // Answering them by scanning the buffer on every line is quadratic when the buffer
         // keeps growing -- a relay emitting `event:` lines with no data line and no blank
-        // separators took ~117ms for 4000 lines. Both questions are maintained here in O(1)
-        // instead; hasDataLine() and isStandaloneDataEvent() below define the same
-        // predicates and are kept as the readable reference.
+        // separators took ~117ms for 4000 lines. Both answers are maintained here in O(1)
+        // instead.
         $hasDataLine = false;
         $allLinesStandaloneData = true;
         $anyStandaloneDataLine = false;
@@ -213,8 +215,9 @@ class EventStreamReader
     }
 
     /**
-     * shouldFlushImplicitBoundary() expressed over precomputed facts about the buffered
-     * lines rather than the buffer itself, so it costs the same regardless of buffer size.
+     * Compatibility heuristic for relays that emit line-delimited SSE data without
+     * blank-line separators. Works from facts about the buffered lines rather than the
+     * lines themselves, so it costs the same regardless of buffer size.
      */
     private function shouldFlushForLine(
         string $line,
@@ -236,89 +239,17 @@ class EventStreamReader
         return $isStandaloneDataEvent;
     }
 
-    /**
-     * Compatibility heuristic for relays that emit line-delimited SSE data
-     * without blank-line separators.
-     *
-     * @param list<string> $eventLines
-     */
-    protected function shouldFlushImplicitBoundary(array $eventLines, string $line): bool {
-        if ($eventLines === []) {
-            return false;
-        }
-
-        if (str_starts_with($line, 'event:') && $this->hasDataLine($eventLines)) {
-            return true;
-        }
-
-        if (!str_starts_with($line, 'data:')) {
-            return false;
-        }
-
-        if (!$this->isStandaloneDataLine($line)) {
-            return false;
-        }
-
-        return $this->isStandaloneDataEvent($eventLines);
-    }
-
-    /**
-     * @param list<string> $eventLines
-     */
-    protected function hasDataLine(array $eventLines): bool {
-        foreach ($eventLines as $line) {
-            if (str_starts_with($line, 'data:')) {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    /**
-     * @param list<string> $eventLines
-     */
-    protected function isStandaloneDataEvent(array $eventLines): bool {
-        $hasData = false;
-        foreach ($eventLines as $line) {
-            if ($line === '' || str_starts_with($line, ':')) {
-                continue;
-            }
-
-            if (!str_starts_with($line, 'data:')) {
-                return false;
-            }
-
-            if (!$this->isStandaloneDataLine($line)) {
-                return false;
-            }
-
-            $hasData = true;
-        }
-
-        return $hasData;
-    }
-
     protected function isStandaloneDataLine(string $line): bool {
         if (!str_starts_with($line, 'data:')) {
             return false;
         }
 
-        $payload = trim(substr($line, 5));
-        if ($payload === '') {
+        $line = rtrim($line);
+        if ($line === 'data:') {
             return false;
         }
 
-        if ($payload === '[DONE]') {
-            return true;
-        }
-
-        $lastChar = substr($payload, -1);
-        if ($lastChar === '' || in_array($lastChar, [',', ':', '{', '[', '\\'], true)) {
-            return false;
-        }
-
-        return true;
+        return !in_array($line[-1], [',', ':', '{', '[', '\\'], true);
     }
 
     /**
@@ -347,6 +278,15 @@ class EventStreamReader
      * Processes one SSE event and returns parser output.
      */
     protected function processSseEvent(string $event): string|bool|null {
+        // One "data: ..." line is what nearly every provider event looks like, and it is
+        // already in the form the general path below would rebuild.
+        $isPlainDataLine = str_starts_with($event, 'data: ')
+            && !str_starts_with($event, 'data:  ')
+            && !str_contains($event, "\n");
+        if ($isPlainDataLine) {
+            return $this->processLine($event);
+        }
+
         $dataLines = [];
         foreach (explode("\n", $event) as $line) {
             if ($line === '' || str_starts_with($line, ':')) {
