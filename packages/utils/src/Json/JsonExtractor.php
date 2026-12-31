@@ -138,14 +138,14 @@ final class JsonExtractor
             return strpos($text, '```', $contentStart);
         }
 
-        // Skip complete strings and any other text up to the first fence
-        $pattern = '/\G(?:[^"`]++|"(?:[^"\\\\]++|\\\\.)*+"|`(?!``))*+```/s';
+        // Skip complete strings, which have no line breaks, and any other text
+        // up to the first fence
+        $pattern = '/\G(?:[^"`]++|"(?:[^"\\\\\n]++|\\\\.)*+"|`(?!``))*+```/';
         if (preg_match($pattern, $text, $matches, 0, $jsonStart) === 1) {
             return $jsonStart + strlen($matches[0]) - 3;
         }
 
-        // A string is not closed: strings have no line breaks, so a fence
-        // at the start of a line is not part of one
+        // A string is not closed on its line: take the next fence that starts a line
         if (preg_match('/^[ \t]*+\K```/m', $text, $matches, PREG_OFFSET_CAPTURE, $contentStart) === 1) {
             return $matches[0][1];
         }
