@@ -17,7 +17,7 @@ $so = StructuredOutput::using('anthropic');
 $so = StructuredOutput::fromConfig(
     LLMConfig::fromPreset('openai')
 );
-// @doctest id="aaa3"
+// @doctest id="b1f8"
 ```
 
 Presets are YAML files stored in the `config/llm/presets` directory. Each file defines the API
@@ -51,6 +51,7 @@ The following providers have built-in presets:
 | Mistral | `mistral` |
 | Moonshot / Kimi | `moonshot-kimi` |
 | Ollama | `ollama` |
+| Nipux | `nipux` |
 | OpenAI | `openai` |
 | OpenAI Responses | `openai-responses` |
 | OpenRouter | `openrouter` |
@@ -84,5 +85,5 @@ $result = StructuredOutput::fromConfig($config)
         responseModel: MyModel::class,
     )
     ->get();
-// @doctest id="785b"
+// @doctest id="dc2c"
 ```

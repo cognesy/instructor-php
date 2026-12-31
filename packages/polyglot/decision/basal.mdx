@@ -15,7 +15,7 @@ package named `basal` on PyPI is an unrelated project. On an Apple Silicon Mac:
 ```bash
 pip install "basal-engine[mlx]"
 basal-serve --model Remek/basal-3.0-mini-MLX-8bit --mode mlx --mlx-forward metal --name basal-3.0-mini
-# @doctest id="e6f8"
+# @doctest id="34dd"
 ```
 
 See the [Basal quick start](https://github.com/rkinas/basal#quick-start) for
@@ -28,7 +28,7 @@ Set the server address and, if the server runs with `--api-keys`, a key:
 ```dotenv
 BASAL_API_URL=http://127.0.0.1:8000
 BASAL_API_KEY=
-// @doctest id="c5eb"
+// @doctest id="c5e2"
 ```
 
 Then select the bundled preset:
@@ -37,7 +37,7 @@ Then select the bundled preset:
 use Cognesy\Polyglot\Decision\Decision;
 
 $decision = Decision::using('basal');
-// @doctest id="21b7"
+// @doctest id="0937"
 ```
 
 The preset posts to `/v1/systemone` and requests `basal-3.0-mini`.
@@ -85,7 +85,7 @@ and other 4xx responses to invalid requests.
 
 ```bash
 POLYGLOT_BASAL_LIVE=1 vendor/bin/pest packages/polyglot/tests/Integration/BasalLiveTest.php
-# @doctest id="04e4"
+# @doctest id="998e"
 ```
 
 The test runs one mixed Noul, Choice, and Score decision and needs a running

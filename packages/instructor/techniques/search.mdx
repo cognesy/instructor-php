@@ -26,7 +26,7 @@ final class SearchQuery {
         // dispatch to the appropriate search backend
     }
 }
-// @doctest id="5f48"
+// @doctest id="ddaf"
 ```
 
 ## Segmenting Into Multiple Queries
@@ -39,7 +39,7 @@ final class Search {
     /** @var SearchQuery[] */
     public array $queries = [];
 }
-// @doctest id="09ab"
+// @doctest id="67c1"
 ```
 
 ## Putting It Together
@@ -63,7 +63,7 @@ $results = segment('Find a picture of a cat and a video of a dog');
 foreach ($results->queries as $query) {
     $query->execute();
 }
-// @doctest id="1289"
+// @doctest id="3f4c"
 ```
 
 ## Design Tips

@@ -45,7 +45,7 @@ $client = HttpClient::fromConfig(new HttpClientConfig(driver: 'symfony'));
 
 // Use cURL (default)
 $client = HttpClient::fromConfig(new HttpClientConfig(driver: 'curl'));
-// @doctest id="2554"
+// @doctest id="2d19"
 ```
 
 ### Via the Builder
@@ -59,7 +59,7 @@ use Cognesy\Http\Creation\HttpClientBuilder;
 $client = (new HttpClientBuilder())
     ->withConfig(new HttpClientConfig(driver: 'guzzle'))
     ->create();
-// @doctest id="96fd"
+// @doctest id="72c1"
 ```
 
 ### Injecting a Driver Directly
@@ -72,7 +72,7 @@ use Cognesy\Http\Creation\HttpClientBuilder;
 $client = (new HttpClientBuilder())
     ->withDriver($myCustomDriver)
     ->create();
-// @doctest id="aa8b"
+// @doctest id="26c5"
 ```
 
 Or use the static shorthand:
@@ -81,7 +81,7 @@ Or use the static shorthand:
 use Cognesy\Http\HttpClient;
 
 $client = HttpClient::fromDriver($myCustomDriver);
-// @doctest id="cbde"
+// @doctest id="5530"
 ```
 
 ## Reusing a Vendor Client Instance
@@ -100,7 +100,7 @@ $guzzle = new Client([
 $client = (new HttpClientBuilder())
     ->withClientInstance('guzzle', $guzzle)
     ->create();
-// @doctest id="fd0a"
+// @doctest id="dabe"
 ```
 
 The `withClientInstance()` method selects the driver by name and passes your vendor client to it, so the driver uses your instance instead of creating its own.
@@ -113,7 +113,7 @@ use Symfony\Component\HttpClient\HttpClient as SymfonyHttpClient;
 $client = (new HttpClientBuilder())
     ->withClientInstance('symfony', SymfonyHttpClient::create(['timeout' => 30]))
     ->create();
-// @doctest id="a737"
+// @doctest id="7a9f"
 ```
 
 ## Using the Mock Driver
@@ -133,7 +133,7 @@ $client = (new HttpClientBuilder())
         );
     })
     ->create();
-// @doctest id="f43a"
+// @doctest id="9694"
 ```
 
 ## Request Code Stays the Same
@@ -150,7 +150,7 @@ $response = $client->send(new HttpRequest(
 ))->get();
 
 echo $response->body();
-// @doctest id="adf5"
+// @doctest id="8f33"
 ```
 
 This code works identically with cURL, Guzzle, Symfony, or the mock driver.
