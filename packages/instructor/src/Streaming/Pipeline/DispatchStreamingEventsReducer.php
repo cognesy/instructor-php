@@ -31,7 +31,7 @@ final class DispatchStreamingEventsReducer implements Reducer
 {
     private string $activeToolKey;
     private ?ToolCall $activeToolCall;
-    private ?InferenceResponse $lastInferenceResponse;
+    private ?StructuredOutputStreamState $lastState;
     private int $previousSequenceLength;
     private ?Sequenceable $currentSequence;
 
@@ -49,7 +49,7 @@ final class DispatchStreamingEventsReducer implements Reducer
     ) {
         $this->activeToolKey = '';
         $this->activeToolCall = null;
-        $this->lastInferenceResponse = null;
+        $this->lastState = null;
         $this->previousSequenceLength = 0;
         $this->currentSequence = null;
     }
@@ -58,7 +58,7 @@ final class DispatchStreamingEventsReducer implements Reducer
     public function init(): mixed {
         $this->activeToolKey = '';
         $this->activeToolCall = null;
-        $this->lastInferenceResponse = null;
+        $this->lastState = null;
         $this->previousSequenceLength = 0;
         $this->currentSequence = null;
         $this->resolveEventGates();
@@ -141,10 +141,8 @@ final class DispatchStreamingEventsReducer implements Reducer
             }
         }
 
-        if ($this->emitFinalResponseEvent) {
-            // Capture immutable response now rather than keeping a mutable state reference
-            $this->lastInferenceResponse = $state->finalInferenceResponse();
-        }
+        // Building the final response rescans all content, so only complete() does it, once.
+        $this->lastState = $state;
     }
 
     private function handleToolCallEventsFromState(
@@ -239,7 +237,7 @@ final class DispatchStreamingEventsReducer implements Reducer
     }
 
     private function finalResponse(): InferenceResponse {
-        return $this->lastInferenceResponse ?? InferenceResponse::empty();
+        return $this->lastState?->finalInferenceResponse() ?? InferenceResponse::empty();
     }
 
     private function handleSequenceEventsForObject(mixed $object): void {

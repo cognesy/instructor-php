@@ -71,7 +71,7 @@ final class StructuredOutputStreamState
 
     public function setValue(mixed $value): void
     {
-        if ($this->hasPrebuiltValue && self::sameValue($this->value, $value)) {
+        if ($this->hasPrebuiltValue && $this->value === $value) {
             return;
         }
         $this->invalidateDerivedState();
@@ -81,7 +81,7 @@ final class StructuredOutputStreamState
 
     public function setPreview(mixed $value): void
     {
-        if (!$this->hasPrebuiltValue && self::sameValue($this->value, $value)) {
+        if (!$this->hasPrebuiltValue && $this->value === $value) {
             return;
         }
         $this->invalidateDerivedState();
@@ -229,14 +229,6 @@ final class StructuredOutputStreamState
         return match ($message === $response->message()) {
             true => $response,
             false => $response->withMessage($message),
-        };
-    }
-
-    private static function sameValue(mixed $current, mixed $next): bool
-    {
-        return match (true) {
-            is_object($current) || is_object($next) => $current === $next,
-            default => $current === $next,
         };
     }
 }

@@ -107,3 +107,22 @@ it('gates event families independently by registered listener class', function (
     // listener-backed family flows; nothing else was silently required for it
     expect($partials)->toHaveCount(2);
 });
+
+it('reports the last streamed state as the final response', function () {
+    $events = new EventDispatcher();
+    $finals = [];
+    $events->addListener(StreamedResponseReceived::class, static function (StreamedResponseReceived $event) use (&$finals): void {
+        $finals[] = $event->data['finalResponse'];
+    });
+    $last = stateSnapshot(toolId: 'call_1', toolName: 'extract', toolArgs: '{"name":"Ann Lee"}', finishReason: 'stop');
+
+    iterator_to_array(
+        TransformationStream::from([stateSnapshot(value: (object) ['name' => 'Ann']), $last])
+            ->using(Transformation::define(new DispatchStreamingEvents($events))),
+        false,
+    );
+
+    expect($finals)->toHaveCount(1)
+        ->and($finals[0]->toArray())->toBe($last->finalInferenceResponse()->toArray())
+        ->and($finals[0]->message()->toolCalls()->first()->args())->toBe(['name' => 'Ann Lee']);
+});

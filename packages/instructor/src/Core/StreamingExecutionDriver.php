@@ -28,7 +28,6 @@ final class StreamingExecutionDriver implements CanDriveExecution
     private ExecutionLoop $loop;
     private ?Iterator $stream = null;
     private ?InferenceStream $inferenceStream = null;
-    private ?InferenceResponse $finalInference = null;
     private mixed $finalMaterializationInput = null;
     private readonly AttemptProcessor $attemptProcessor;
     private EmissionFingerprint $fingerprint;
@@ -83,7 +82,6 @@ final class StreamingExecutionDriver implements CanDriveExecution
         $snapshot = $currentState->snapshot();
         $response = $currentState->partialResponse();
         // Capture finalization data before next() mutates the shared state object
-        $this->finalInference = $currentState->finalInferenceResponse();
         $this->finalMaterializationInput = $currentState->materializationInput();
         $this->stream->next();
 
@@ -125,16 +123,13 @@ final class StreamingExecutionDriver implements CanDriveExecution
         $this->stream = $aggregateStream instanceof IteratorAggregate
             ? $aggregateStream->getIterator()
             : $aggregateStream;
-        $this->finalInference = null;
         $this->finalMaterializationInput = null;
         $this->fingerprint = EmissionFingerprint::fresh();
     }
 
     private function finalizeAttempt(ExecutionLoop $loop): void {
         $execution = $loop->execution();
-        $inferenceResponse = $this->inferenceStream?->final()
-            ?? $this->finalInference
-            ?? new InferenceResponse();
+        $inferenceResponse = $this->inferenceStream?->final() ?? new InferenceResponse();
 
         // The one place the choice is genuinely made: the aggregator may have already built
         // the value out of the deltas, in which case there is nothing left to extract.
@@ -160,7 +155,6 @@ final class StreamingExecutionDriver implements CanDriveExecution
 
     private function resetAttemptRuntime(): void {
         $this->stream = null;
-        $this->finalInference = null;
         $this->finalMaterializationInput = null;
         $this->fingerprint = EmissionFingerprint::fresh();
     }
