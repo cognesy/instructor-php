@@ -28,6 +28,8 @@ final class EventSourceStream implements StreamInterface
     /** Consumed bytes tolerated before compactBuffer() pays for a copy. */
     private const COMPACT_THRESHOLD = 32768;
     private bool $completed = false;
+    /** The last chunk ended in "\r", which may be the first half of a split "\r\n". */
+    private bool $endedWithCarriageReturn = false;
     /** @var Closure(string): (string|bool)|null */
     private ?Closure $parser;
 
@@ -51,11 +53,7 @@ final class EventSourceStream implements StreamInterface
         $consumedFully = false;
         try {
             foreach ($this->source as $chunk) {
-                // Only pay for normalisation when there is something to normalise.
-                // Provider streams are LF-only in practice, so this usually skips.
-                $this->buffer .= str_contains($chunk, "\r")
-                    ? str_replace(["\r\n", "\r"], "\n", $chunk)
-                    : $chunk;
+                $this->buffer .= $this->withNormalizedNewlines($chunk);
 
                 if ($this->request !== null && $this->response !== null) {
                     foreach ($this->listeners as $listener) {
@@ -95,6 +93,29 @@ final class EventSourceStream implements StreamInterface
         } finally {
             $this->completed = $consumedFully;
         }
+    }
+
+    /**
+     * Rewrites "\r\n" and "\r" as "\n". A "\r\n" split across two chunks is one line
+     * ending: its "\r" has already become a newline, so the leading "\n" is dropped
+     * instead of forming a blank line that would end the event early.
+     */
+    private function withNormalizedNewlines(string $chunk): string {
+        if ($chunk === '') {
+            return '';
+        }
+
+        $text = match ($this->endedWithCarriageReturn && $chunk[0] === "\n") {
+            true => substr($chunk, 1),
+            false => $chunk,
+        };
+        $this->endedWithCarriageReturn = $chunk[-1] === "\r";
+
+        // Provider streams are LF-only in practice, so this usually skips the rewrite.
+        return match (str_contains($text, "\r")) {
+            true => str_replace(["\r\n", "\r"], "\n", $text),
+            false => $text,
+        };
     }
 
     /**
