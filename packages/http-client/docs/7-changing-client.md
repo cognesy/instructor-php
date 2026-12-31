@@ -22,6 +22,8 @@ The default driver is `curl`, which requires no additional dependencies since th
 
 The cURL driver provides zero-dependency HTTP support. It uses PHP's native cURL extension with automatic HTTP/1.1 and HTTP/2 negotiation, full header parsing, streaming support, and built-in SSL verification. This is the best choice for quick starts and lightweight applications.
 
+Each driver instance keeps its connections open and reuses them, so later requests to the same host skip the TCP and TLS handshakes. To benefit, keep one client and send your requests through it instead of building a new client for each request.
+
 ### GuzzleDriver
 
 Guzzle is a mature, feature-rich HTTP client with its own middleware ecosystem, PSR-7 message support, and excellent streaming capabilities. Use it when you need Guzzle-specific features or when your project already depends on it.

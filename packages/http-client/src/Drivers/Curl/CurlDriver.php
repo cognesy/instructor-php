@@ -34,6 +34,7 @@ final class CurlDriver implements CanHandleHttpRequest
     use DispatchesHttpDriverEvents;
 
     private readonly CurlFactory $factory;
+    private readonly CurlConnectionCache $connections;
     private readonly CurlErrorMapper $errorMapper;
 
     public function __construct(
@@ -50,6 +51,7 @@ final class CurlDriver implements CanHandleHttpRequest
         }
 
         $this->factory = new CurlFactory($config);
+        $this->connections = new CurlConnectionCache();
         $this->errorMapper = new CurlErrorMapper();
     }
 
@@ -65,7 +67,7 @@ final class CurlDriver implements CanHandleHttpRequest
     // INTERNAL /////////////////////////////////////////////////////////////
 
     private function handleSync(HttpRequest $request): HttpResponse {
-        $handle = $this->factory->createHandle($request);
+        $handle = $this->createHandle($request);
         $headerParser = new HeaderParser();
 
         // Configure for sync
@@ -86,7 +88,7 @@ final class CurlDriver implements CanHandleHttpRequest
     }
 
     private function handleStreaming(HttpRequest $request): HttpResponse {
-        $handle = $this->factory->createHandle($request);
+        $handle = $this->createHandle($request);
         $headerParser = new HeaderParser();
         $queue = new SplQueue();
 
@@ -121,6 +123,13 @@ final class CurlDriver implements CanHandleHttpRequest
         $this->dispatchResponseReceived($request, $httpResponse->statusCode(), true, null);
 
         return $httpResponse;
+    }
+
+    private function createHandle(HttpRequest $request): CurlHandle {
+        $handle = $this->factory->createHandle($request);
+        $this->connections->attachTo($handle);
+
+        return $handle;
     }
 
     private function parseHeader(HeaderParser $parser, string $line): int {

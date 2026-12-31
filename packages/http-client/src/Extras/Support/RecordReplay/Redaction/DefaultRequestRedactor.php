@@ -283,47 +283,18 @@ final class DefaultRequestRedactor implements FixtureSanitizer
         return $matches[0];
     }
 
+    /**
+     * Length of the longest tail that could still grow into a marker once more data
+     * arrives, and so must be held back. The pattern is anchored to the end of the
+     * value, which makes its leftmost match the longest such tail.
+     */
     private static function potentialMarkerSuffixLength(string $value): int {
-        $prefixes = SensitiveDataNames::bodyFields();
-        $maximum = min(self::STREAM_TAIL_BYTES, strlen($value));
-        for ($length = $maximum; $length > 0; $length--) {
-            $suffix = substr($value, -$length);
-            foreach ($prefixes as $prefix) {
-                foreach (['', '"', "'"] as $leadingQuote) {
-                    foreach (['', '"', "'"] as $trailingQuote) {
-                        $markerPrefix = $leadingQuote . $prefix . $trailingQuote;
-                        if (strlen($suffix) <= strlen($markerPrefix)
-                            && strncasecmp($markerPrefix, $suffix, strlen($suffix)) === 0) {
-                            return $length;
-                        }
-
-                        if (preg_match(
-                            '/^' . preg_quote($markerPrefix, '/') . '\\s*$/i',
-                            $suffix,
-                        ) === 1) {
-                            return $length;
-                        }
-
-                        if (preg_match(
-                            '/^' . preg_quote($markerPrefix, '/') . '\\s*[=:]\\s*$/i',
-                            $suffix,
-                        ) === 1) {
-                            return $length;
-                        }
-                    }
-                }
-            }
-
-            if (strlen($suffix) <= 7 && strncasecmp('Bearer ', $suffix, strlen($suffix)) === 0) {
-                return $length;
-            }
-
-            if (preg_match('/^Bearer\\s*$/i', $suffix) === 1) {
-                return $length;
-            }
+        $tail = substr($value, -self::STREAM_TAIL_BYTES);
+        if (preg_match(self::unfinishedMarkerPattern(), $tail, $match) !== 1) {
+            return 0;
         }
 
-        return 0;
+        return strlen($match[0]);
     }
 
     private static function findUnquotedDelimiter(string $value): ?int {
@@ -376,8 +347,46 @@ final class DefaultRequestRedactor implements FixtureSanitizer
 
     private static function bodySensitiveMarkerPattern(): string
     {
-        $names = implode('|', array_map('preg_quote', SensitiveDataNames::bodyFields()));
+        /** @var string|null $pattern */
+        static $pattern = null;
 
-        return '/((?:["\']?)(?:' . $names . ')(?:["\']?)\s*[=:]\s*)/i';
+        return $pattern ??= '/((?:["\']?)(?:' . self::bodyFieldAlternatives() . ')(?:["\']?)\s*[=:]\s*)/i';
+    }
+
+    /** Matches a tail that is a complete marker, or any non-empty beginning of one. */
+    private static function unfinishedMarkerPattern(): string
+    {
+        /** @var string|null $pattern */
+        static $pattern = null;
+
+        return $pattern ??= '/(?:'
+            . '["\']?(?:' . self::bodyFieldAlternatives() . ')["\']?\s*(?:[=:]\s*)?'
+            . '|["\']?(?:' . implode('|', array_map(self::beginningsOf(...), SensitiveDataNames::bodyFields())) . ')'
+            . '|["\']'
+            . '|Bearer\s*'
+            . '|' . self::beginningsOf('Bearer')
+            . ')\z/i';
+    }
+
+    /** Pattern for every non-empty prefix of a word: "key" gives "k(?:e(?:y)?)?". */
+    private static function beginningsOf(string $word): string
+    {
+        $pattern = '';
+        foreach (array_reverse(str_split($word)) as $character) {
+            $pattern = preg_quote($character, '/') . match ($pattern) {
+                '' => '',
+                default => "(?:{$pattern})?",
+            };
+        }
+
+        return $pattern;
+    }
+
+    private static function bodyFieldAlternatives(): string
+    {
+        return implode('|', array_map(
+            static fn(string $name): string => preg_quote($name, '/'),
+            SensitiveDataNames::bodyFields(),
+        ));
     }
 }

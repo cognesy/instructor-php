@@ -3,11 +3,14 @@
 use Cognesy\Events\Contracts\CanCheckListeners;
 use Cognesy\Events\Dispatchers\EventDispatcher;
 use Cognesy\Http\Drivers\Guzzle\PsrHttpResponseAdapter;
+use Cognesy\Http\Drivers\Symfony\SymfonyHttpResponseAdapter;
 use Cognesy\Http\Events\HttpResponseChunkReceived;
 use Cognesy\Http\Events\HttpStreamCompleted;
 use GuzzleHttp\Psr7\Response;
 use GuzzleHttp\Psr7\Utils;
 use Psr\EventDispatcher\EventDispatcherInterface;
+use Symfony\Component\HttpClient\MockHttpClient;
+use Symfony\Component\HttpClient\Response\MockResponse;
 
 /**
  * HttpResponseChunkReceived is the argument to dispatch(), so it used to be built for
@@ -136,4 +139,25 @@ it('emits chunk events for a real dispatcher once a wiretap is attached', functi
     iterator_to_array(psrAdapterFor($events, 'abcdefghijklmnop')->toHttpResponse()->stream(), false);
 
     expect(chunkEventsIn($captured))->toHaveCount(count(GUARD_EXPECTED_CHUNKS));
+});
+
+/** @return list<HttpResponseChunkReceived> */
+function symfonyChunkEvents(GuardProbeDispatcher|GuardBlindDispatcher $events): array {
+    $client = new MockHttpClient(new MockResponse(['abc', 'def']));
+    $adapter = new SymfonyHttpResponseAdapter(
+        client: $client,
+        response: $client->request('GET', 'https://example.test/stream'),
+        events: $events,
+        isStreamed: true,
+        requestId: 'req-guard',
+    );
+    expect(implode('', iterator_to_array($adapter->toHttpResponse()->stream(), false)))->toBe('abcdef');
+
+    return chunkEventsIn($events->dispatched);
+}
+
+it('applies the same guard to the Symfony adapter', function () {
+    expect(symfonyChunkEvents(new GuardProbeDispatcher(hasListeners: false)))->toBe([])
+        ->and(symfonyChunkEvents(new GuardProbeDispatcher(hasListeners: true)))->not->toBe([])
+        ->and(symfonyChunkEvents(new GuardBlindDispatcher()))->not->toBe([]);
 });

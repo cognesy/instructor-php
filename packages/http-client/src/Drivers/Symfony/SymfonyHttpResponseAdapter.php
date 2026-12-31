@@ -2,6 +2,7 @@
 
 namespace Cognesy\Http\Drivers\Symfony;
 
+use Cognesy\Events\Support\ListenerGate;
 use Cognesy\Http\Contracts\CanAdaptHttpResponse;
 use Cognesy\Http\Data\HttpResponse;
 use Cognesy\Http\Events\HttpResponseChunkReceived;
@@ -74,15 +75,18 @@ class SymfonyHttpResponseAdapter implements CanAdaptHttpResponse
         $chunkCount = 0;
         $outcome = 'abandoned';
         $error = null;
+        $emitChunkEvents = ListenerGate::wants($this->events, HttpResponseChunkReceived::class);
         try {
             foreach ($this->client->stream($this->response) as $chunk) {
                 $chunk = $chunk->getContent();
                 $bytes += strlen($chunk);
                 $chunkCount++;
-                $this->events->dispatch(new HttpResponseChunkReceived([
-                    'requestId' => $this->requestId,
-                    'chunk' => $chunk,
-                ]));
+                if ($emitChunkEvents) {
+                    $this->events->dispatch(new HttpResponseChunkReceived([
+                        'requestId' => $this->requestId,
+                        'chunk' => $chunk,
+                    ]));
+                }
                 yield $chunk;
             }
             $outcome = 'completed';

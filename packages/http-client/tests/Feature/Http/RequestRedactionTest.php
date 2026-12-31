@@ -162,6 +162,30 @@ test('stream redaction masks secrets split across chunks without truncating the 
         ->not->toContain('split-token');
 });
 
+test('stream redaction holds back only a tail that could still become a marker', function (string $tail, bool $heldBack) {
+    $chunks = iterator_to_array((new DefaultRequestRedactor())->redactStream(["safe,{$tail}", 'end']), false);
+
+    expect($chunks[0])->toBe($heldBack ? 'safe,' : "safe,{$tail}")
+        ->and(implode('', $chunks))->toBe("safe,{$tail}end");
+})->with([
+    'start of a field name' => ['pass', true],
+    'opening quote' => ['"', true],
+    'quoted start of a field name' => ['"api_k', true],
+    'whole field name before its separator' => ['"token" ', true],
+    'start of Bearer' => ['Bea', true],
+    'ordinary text' => ['hello', false],
+    'field name inside a longer word' => ['tokenize', false],
+]);
+
+test('stream redaction stays cheap on a long event stream', function () {
+    $event = 'data: {"id":"chatcmpl-1","choices":[{"index":0,"delta":{"content":"word "}}],"usage":null}' . "\n\n";
+    $started = hrtime(true);
+    iterator_to_array((new DefaultRequestRedactor())->redactStream(array_fill(0, 1000, $event)), false);
+
+    // About 4 ms; checking each possible tail length with its own patterns took over 10 s.
+    expect((hrtime(true) - $started) / 1e9)->toBeLessThan(1.0);
+});
+
 test('stream redaction keeps memory bounded while processing 100K chunks', function () {
     $redactor = new DefaultRequestRedactor();
     $hash = hash_init('sha256');
