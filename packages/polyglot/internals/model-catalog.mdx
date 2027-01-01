@@ -28,7 +28,7 @@ $profile = ModelCatalog::discover()->find('qwen', 'qwen3.8-max');
 if ($profile->capabilities->jsonSchema === SupportStatus::Supported) {
     // This exact route supports native JSON Schema.
 }
-// @doctest id="ee4b"
+// @doctest id="db49"
 ```
 
 `find()` never guesses by provider or model-family pattern. A missing pair returns a
@@ -44,11 +44,16 @@ different effective effort; typed requests reject that mapping by default.
 
 ## Optional request-scoped resolution
 
-Ordinary inference does not discover, load, or consult a model catalog. The one exception is the
-native `openai` Chat Completions driver, which reads the exact bundled record for a tool-calling
-request to read its `toolsWithReasoning` fact and decide whether OpenAI requires
-`reasoning_effort: none` (see Reasoning). Compose the runtime once
-per service or worker and reuse it across isolated inference objects:
+Ordinary inference does not discover, load, or consult a model catalog. There are two exceptions:
+
+- The native `openai` Chat Completions driver reads the exact bundled record for a tool-calling
+  request to read its `toolsWithReasoning` fact and decide whether OpenAI requires
+  `reasoning_effort: none` (see Reasoning).
+- `InferenceRuntime::modelCapabilities()` reads the record of one model when it is called. Instructor
+  calls it for structured output in `Tools` mode and sends the schema as a response format when the
+  record says `forcedToolChoice: unsupported`. A catalog given to the runtime replaces the bundled one.
+
+Compose the runtime once per service or worker and reuse it across isolated inference objects:
 
 ```php
 use Cognesy\Polyglot\Inference\Creation\InferenceDriverRegistry;
@@ -60,7 +65,7 @@ $runtime = InferenceRuntime::fromConfig($config, drivers: $drivers);
 
 $first = Inference::fromRuntime($runtime)->withMessages($messages)->create();
 $second = Inference::fromRuntime($runtime)->withMessages($otherMessages)->create();
-// @doctest id="b985"
+// @doctest id="9f93"
 ```
 
 Pass a catalog only when the application wants local capability enforcement, metadata, or facts
@@ -75,7 +80,7 @@ $catalog = ModelCatalog::discover()->overlay(
 );
 
 $runtime = InferenceRuntime::fromConfig($config, models: $catalog);
-// @doctest id="804e"
+// @doctest id="6e9f"
 ```
 
 With this explicit composition, `InferenceRuntime` resolves the exact profile after applying a
@@ -100,7 +105,7 @@ $decisionRuntime = DecisionRuntime::fromConfig(
     $decisionConfig,
     models: DecisionModels::discover(),
 );
-// @doctest id="02fe"
+// @doctest id="17e1"
 ```
 
 The effective request model is resolved before lookup. A request-level override
@@ -126,7 +131,7 @@ $decision->maxStateAndQuestionTokens;  // ?int
 $decision->capabilities->choice;       // DecisionPrimitiveSupport
 $decision->capabilities->noul;         // DecisionPrimitiveSupport
 $decision->capabilities->score;        // DecisionPrimitiveSupport
-// @doctest id="39c2"
+// @doctest id="0ef4"
 ```
 
 `discover()` resolves domain-specific model directories through the same application,
@@ -190,7 +195,7 @@ profile:
   capabilities:
     streaming: supported
   source: project
-# @doctest id="f92e"
+# @doctest id="43d7"
 ```
 
 Embedding and Decision records use the same strict envelope under
@@ -211,7 +216,7 @@ profile:
     choice: native
     noul: projected
     score: projected
-# @doctest id="5afe"
+# @doctest id="8650"
 ```
 
 Decision primitive support accepts `native`, `projected`, `unsupported`, and
@@ -311,7 +316,7 @@ The packaged record directory is generated offline from source and override file
 packages/polyglot/bin/instructor-catalog build
 packages/polyglot/bin/instructor-catalog check
 packages/polyglot/bin/instructor-catalog validate
-# @doctest id="86aa"
+# @doctest id="77a9"
 ```
 
 These commands do not fetch provider APIs. Updating upstream facts is an explicit source-review
@@ -334,7 +339,7 @@ source diff directly in Git, then rebuild the deterministic runtime records:
 just models-build
 just models-check
 just models-validate
-# @doctest id="89fd"
+# @doctest id="601b"
 ```
 
 All three commands are offline. Build validates both inputs before changing output, writes readable

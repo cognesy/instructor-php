@@ -17,7 +17,7 @@ $data = Inference::using('openai')
     ->asJsonData();
 
 // $data is now a PHP array, e.g. ['name' => 'Alice', 'role' => 'Engineer']
-// @doctest id="1221"
+// @doctest id="ee79"
 ```
 
 The `asJsonData()` method only decodes the returned content. Validation and structure depend on the provider and your prompt -- there are no schema guarantees with this mode.
@@ -57,7 +57,7 @@ $data = Inference::using('openai')
 foreach ($data['cities'] as $city) {
     echo "{$city['name']}, {$city['country']}: {$city['population']} million\n";
 }
-// @doctest id="48d8"
+// @doctest id="1e3a"
 ```
 
 ## Using the Fluent API
@@ -75,7 +75,7 @@ $data = Inference::using('openai')
     ->withMessages(Messages::fromString('List three programming languages as JSON with name and year fields.'))
     ->withResponseFormat(ResponseFormat::jsonObject())
     ->asJsonData();
-// @doctest id="ba0a"
+// @doctest id="b37d"
 ```
 
 ## Getting JSON as a String
@@ -95,12 +95,12 @@ $json = Inference::using('openai')
     ->asJson();
 
 // $json is a string like '{"greeting": "Hello, world!"}'
-// @doctest id="c412"
+// @doctest id="6b17"
 ```
 
 ## Provider Support
 
-Most major providers support native JSON object mode, including OpenAI, Groq, Fireworks, and others. Some providers (such as Anthropic) do not support `responseFormat` natively -- for those, consider using tool calls to extract structured data, or use the Instructor layer above Polyglot for prompt-based fallback strategies.
+Most major providers support native JSON object mode, including OpenAI, Groq, Fireworks, and others. Some providers do not. Anthropic has no JSON object mode: a `json_object` response format is refused before the request is sent, so send a [JSON Schema](/modes/json-schema) instead. For others, consider using tool calls to extract structured data, or use the Instructor layer above Polyglot for prompt-based fallback strategies.
 
 Query the exact offering through `ModelCatalog::find($driver, $model)->capabilities->jsonObject`.
 

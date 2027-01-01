@@ -477,7 +477,7 @@ $response = $anthropic->messages([
 <?php
 $person = StructuredOutput::using('anthropic')->withResponseClass(Person::class)
     ->get();
-// Instructor uses tool calling or optimized prompts automatically
+// Instructor uses tool calling or structured outputs, whichever the model accepts
 ```
 
 ### 8. The Real-World Comparison
