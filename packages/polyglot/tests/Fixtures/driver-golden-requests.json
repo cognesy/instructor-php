@@ -285,31 +285,225 @@
     },
     "anthropic": {
         "tools_and_schema": {
-            "url": "NO REQUEST SENT",
-            "headers": [],
-            "body": null,
-            "method": null,
-            "options": [],
+            "url": "https://api.example.test/v1/chat/completions",
+            "headers": {
+                "x-api-key": "test-api-key",
+                "Content-Type": "application/json; charset=utf-8",
+                "accept": "application/json",
+                "anthropic-version": "2024-01-01"
+            },
+            "body": {
+                "model": "test-model",
+                "max_tokens": 1024,
+                "system": [
+                    {
+                        "type": "text",
+                        "text": "You are terse."
+                    }
+                ],
+                "messages": [
+                    {
+                        "role": "user",
+                        "content": "Say hi"
+                    }
+                ],
+                "temperature": 0,
+                "stream": false,
+                "output_config": {
+                    "format": {
+                        "type": "json_schema",
+                        "schema": {
+                            "type": "object",
+                            "properties": {
+                                "text": {
+                                    "type": "string"
+                                },
+                                "score": {
+                                    "type": "integer"
+                                },
+                                "tags": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string"
+                                    }
+                                }
+                            },
+                            "required": [
+                                "text"
+                            ],
+                            "additionalProperties": false
+                        }
+                    }
+                },
+                "tools": [
+                    {
+                        "name": "get_weather",
+                        "description": "Get the weather",
+                        "input_schema": {
+                            "type": "object",
+                            "properties": {
+                                "city": {
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "city"
+                            ],
+                            "additionalProperties": false
+                        }
+                    }
+                ],
+                "tool_choice": {
+                    "type": "auto",
+                    "disable_parallel_tool_use": true
+                }
+            },
+            "method": "POST",
+            "options": {
+                "stream": false
+            },
             "telemetry": null,
-            "error": "Anthropic cannot render a non-text response format."
+            "error": null
         },
         "tools_and_schema_streamed": {
-            "url": "NO REQUEST SENT",
-            "headers": [],
-            "body": null,
-            "method": null,
-            "options": [],
+            "url": "https://api.example.test/v1/chat/completions",
+            "headers": {
+                "x-api-key": "test-api-key",
+                "Content-Type": "application/json; charset=utf-8",
+                "accept": "application/json",
+                "anthropic-version": "2024-01-01"
+            },
+            "body": {
+                "model": "test-model",
+                "max_tokens": 1024,
+                "system": [
+                    {
+                        "type": "text",
+                        "text": "You are terse."
+                    }
+                ],
+                "messages": [
+                    {
+                        "role": "user",
+                        "content": "Say hi"
+                    }
+                ],
+                "temperature": 0,
+                "stream": true,
+                "output_config": {
+                    "format": {
+                        "type": "json_schema",
+                        "schema": {
+                            "type": "object",
+                            "properties": {
+                                "text": {
+                                    "type": "string"
+                                },
+                                "score": {
+                                    "type": "integer"
+                                },
+                                "tags": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string"
+                                    }
+                                }
+                            },
+                            "required": [
+                                "text"
+                            ],
+                            "additionalProperties": false
+                        }
+                    }
+                },
+                "tools": [
+                    {
+                        "name": "get_weather",
+                        "description": "Get the weather",
+                        "input_schema": {
+                            "type": "object",
+                            "properties": {
+                                "city": {
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "city"
+                            ],
+                            "additionalProperties": false
+                        }
+                    }
+                ],
+                "tool_choice": {
+                    "type": "auto",
+                    "disable_parallel_tool_use": true
+                }
+            },
+            "method": "POST",
+            "options": {
+                "stream": true
+            },
             "telemetry": null,
-            "error": "Anthropic cannot render a non-text response format."
+            "error": null
         },
         "schema_only": {
-            "url": "NO REQUEST SENT",
-            "headers": [],
-            "body": null,
-            "method": null,
-            "options": [],
+            "url": "https://api.example.test/v1/chat/completions",
+            "headers": {
+                "x-api-key": "test-api-key",
+                "Content-Type": "application/json; charset=utf-8",
+                "accept": "application/json",
+                "anthropic-version": "2024-01-01"
+            },
+            "body": {
+                "model": "test-model",
+                "max_tokens": 1024,
+                "system": [
+                    {
+                        "type": "text",
+                        "text": "You are terse."
+                    }
+                ],
+                "messages": [
+                    {
+                        "role": "user",
+                        "content": "Say hi"
+                    }
+                ],
+                "temperature": 0,
+                "stream": false,
+                "output_config": {
+                    "format": {
+                        "type": "json_schema",
+                        "schema": {
+                            "type": "object",
+                            "properties": {
+                                "text": {
+                                    "type": "string"
+                                },
+                                "score": {
+                                    "type": "integer"
+                                },
+                                "tags": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string"
+                                    }
+                                }
+                            },
+                            "required": [
+                                "text"
+                            ],
+                            "additionalProperties": false
+                        }
+                    }
+                }
+            },
+            "method": "POST",
+            "options": {
+                "stream": false
+            },
             "telemetry": null,
-            "error": "Anthropic cannot render a non-text response format."
+            "error": null
         },
         "json_object": {
             "url": "NO REQUEST SENT",
@@ -318,7 +512,7 @@
             "method": null,
             "options": [],
             "telemetry": null,
-            "error": "Anthropic cannot render a non-text response format."
+            "error": "Anthropic has no response format 'json_object'. Use a JSON Schema response format instead."
         },
         "text_format": {
             "url": "https://api.example.test/v1/chat/completions",

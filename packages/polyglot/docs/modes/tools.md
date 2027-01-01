@@ -235,13 +235,19 @@ Tool calling support varies across providers:
 | Provider | Tool Calling | Tool Choice |
 |---|---|---|
 | OpenAI | Yes | Yes (auto, none, specific function) |
-| Anthropic | Yes | Yes |
+| Anthropic | Yes | Varies by model (see below) |
 | Groq | Yes | Yes |
 | Gemini | Yes | Varies by model |
 | Other providers | Varies | Varies |
 
 Query the exact offering through `ModelCatalog::find($driver, $model)->capabilities`; use its
 `tools` and `toolChoice` statuses.
+
+Some models accept tools but refuse a request that forces a call, which is what
+`ToolChoice::required()` and `ToolChoice::specific()` do. Anthropic's 5.1 and 5.2 Fable and Mythos
+models and its 5.5 and 5.6 Opus and Sonnet models answer such a request with HTTP 400. Their catalog
+records say `forcedToolChoice: unsupported`. Use `ToolChoice::auto()` with them, or a
+[JSON Schema response format](/modes/json-schema) when you need data of a known shape.
 
 ## When to Use Tool Calling
 

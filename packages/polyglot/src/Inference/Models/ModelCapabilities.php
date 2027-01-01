@@ -7,6 +7,8 @@ use Cognesy\Polyglot\Inference\Reasoning\ReasoningCapabilities;
 /**
  * Exact route facts. `toolsWithReasoning` says whether function tools can be combined with
  * enabled reasoning on this route; `unsupported` means tool calls need reasoning disabled.
+ * `forcedToolChoice` says whether a request can make the model call a tool; `unsupported` means
+ * the route accepts only automatic tool choice.
  */
 final readonly class ModelCapabilities
 {
@@ -21,13 +23,14 @@ final readonly class ModelCapabilities
         public SupportStatus $responseFormatWithTools = SupportStatus::Unknown,
         public SupportStatus $toolsWithReasoning = SupportStatus::Unknown,
         ?ReasoningCapabilities $reasoning = null,
+        public SupportStatus $forcedToolChoice = SupportStatus::Unknown,
     ) {
         $this->reasoning = $reasoning ?? ReasoningCapabilities::unknown();
     }
 
     public static function fromArray(array $data): self {
         ModelRecordFields::validate($data, [
-            'streaming', 'tools', 'toolChoice', 'jsonObject', 'jsonSchema',
+            'streaming', 'tools', 'toolChoice', 'forcedToolChoice', 'jsonObject', 'jsonSchema',
             'responseFormatWithTools', 'toolsWithReasoning', 'reasoning',
         ], 'capabilities');
         return new self(
@@ -41,6 +44,7 @@ final readonly class ModelCapabilities
             ),
             toolsWithReasoning: SupportStatus::fromMixed($data['toolsWithReasoning'] ?? null),
             reasoning: ReasoningCapabilities::fromArray(ModelRecordFields::object($data, 'reasoning', 'capabilities')),
+            forcedToolChoice: SupportStatus::fromMixed($data['forcedToolChoice'] ?? null),
         );
     }
 
@@ -50,6 +54,7 @@ final readonly class ModelCapabilities
             'streaming' => $this->streaming->value,
             'tools' => $this->tools->value,
             'toolChoice' => $this->toolChoice->value,
+            'forcedToolChoice' => $this->forcedToolChoice->value,
             'jsonObject' => $this->jsonObject->value,
             'jsonSchema' => $this->jsonSchema->value,
             'responseFormatWithTools' => $this->responseFormatWithTools->value,

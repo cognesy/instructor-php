@@ -230,3 +230,29 @@ it('allows tools when reasoning is disabled or the combination is supported', fu
     'explicitly disabled reasoning' => ['unsupported', ReasoningSelection::disabled()],
     'supported combination' => ['supported', ReasoningSelection::effort(ReasoningEffort::High)],
 ]);
+
+it('rejects a forced tool call when the exact offering accepts only automatic tool choice', function (ToolChoice $choice) {
+    $request = preflightRequest(
+        ['toolChoice' => 'supported', 'forcedToolChoice' => 'unsupported'],
+        new InferenceRequest(tools: preflightTools(), toolChoice: $choice),
+    );
+
+    expect(fn () => (new InferenceRequestPreflight())->apply($request))
+        ->toThrow(InvalidArgumentException::class, 'forced tool choice');
+})->with([
+    'named tool' => [ToolChoice::specific('lookup')],
+    'any tool' => [ToolChoice::required()],
+]);
+
+it('allows automatic tool choice when the exact offering refuses a forced one', function (ToolChoice $choice) {
+    $request = preflightRequest(
+        ['forcedToolChoice' => 'unsupported'],
+        new InferenceRequest(tools: preflightTools(), toolChoice: $choice),
+    );
+
+    expect((new InferenceRequestPreflight())->apply($request)->hasTools())->toBeTrue();
+})->with([
+    'auto' => [ToolChoice::auto()],
+    'none' => [ToolChoice::none()],
+    'not given' => [ToolChoice::empty()],
+]);

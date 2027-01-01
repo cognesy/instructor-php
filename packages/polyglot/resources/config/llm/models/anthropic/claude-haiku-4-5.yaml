@@ -16,7 +16,8 @@ profile:
     streaming: supported
     tools: supported
     toolChoice: supported
+    forcedToolChoice: supported
     jsonObject: unsupported
-    jsonSchema: unsupported
-    responseFormatWithTools: unsupported
+    jsonSchema: supported
+    responseFormatWithTools: supported
   source: upstream-reviewed

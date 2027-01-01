@@ -13,12 +13,14 @@ use Cognesy\Instructor\Creation\ExecutionDriverFactory;
 use Cognesy\Instructor\Creation\StructuredOutputExecutionBuilder;
 use Cognesy\Instructor\Data\StructuredOutputRequest;
 use Cognesy\Instructor\Deserialization\Contracts\CanDeserializeClass;
+use Cognesy\Instructor\Enums\OutputMode;
 use Cognesy\Instructor\Extraction\Contracts\CanExtractResponse;
 use Cognesy\Instructor\Telemetry\StructuredOutputEventProjector;
 use Cognesy\Instructor\Transformation\Contracts\CanTransformData;
 use Cognesy\Instructor\Validation\Contracts\CanValidateObject;
 use Cognesy\Polyglot\Inference\Config\LLMConfig;
 use Cognesy\Polyglot\Inference\Contracts\CanCreateInference;
+use Cognesy\Polyglot\Inference\Contracts\CanProvideModelCapabilities;
 use Cognesy\Polyglot\Inference\InferenceRuntime;
 use Cognesy\Polyglot\Inference\LLMProvider;
 use Cognesy\Polyglot\Inference\Models\ModelCatalog;
@@ -105,9 +107,10 @@ final class StructuredOutputRuntime implements CanCreateStructuredOutput
             throw new \InvalidArgumentException('Response model cannot be empty. Provide a class name, instance, or schema array.');
         }
 
+        $config = $this->configForModel($request->model());
         $execution = (new StructuredOutputExecutionBuilder($this->events))->createWith(
             request: $request,
-            config: $this->config,
+            config: $config,
         );
 
         // Projector built here, per request, NOT in the constructor. This runtime is
@@ -121,7 +124,7 @@ final class StructuredOutputRuntime implements CanCreateStructuredOutput
             execution: $execution,
             executionDriverFactory: ExecutionDriverFactory::fromParts(
                 events: $this->events,
-                config: $this->config,
+                config: $config,
                 inference: $this->inference,
                 requestMaterializer: $this->requestMaterializer,
                 validator: $this->validator,
@@ -208,6 +211,21 @@ final class StructuredOutputRuntime implements CanCreateStructuredOutput
 
     public function withRequestMaterializer(CanMaterializeRequest $requestMaterializer): StructuredOutputRuntime {
         return $this->with(requestMaterializer: $requestMaterializer);
+    }
+
+    /**
+     * Tools mode forces a tool call. Models that refuse a forced call get the same schema as
+     * their response format instead.
+     */
+    private function configForModel(string $model): StructuredOutputConfig {
+        $needsResponseFormat = $this->config->outputMode() === OutputMode::Tools
+            && $this->inference instanceof CanProvideModelCapabilities
+            && $this->inference->modelCapabilities($model)->forcedToolChoice->isUnsupported();
+
+        return match ($needsResponseFormat) {
+            true => $this->config->withOutputMode(OutputMode::JsonSchema),
+            false => $this->config,
+        };
     }
 
     private static function resolveStructuredConfig(?StructuredOutputConfig $config): StructuredOutputConfig {

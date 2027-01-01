@@ -101,7 +101,7 @@ $json = Inference::using('openai')
 
 ## Provider Support
 
-Most major providers support native JSON object mode, including OpenAI, Groq, Fireworks, and others. Some providers (such as Anthropic) do not support `responseFormat` natively -- for those, consider using tool calls to extract structured data, or use the Instructor layer above Polyglot for prompt-based fallback strategies.
+Most major providers support native JSON object mode, including OpenAI, Groq, Fireworks, and others. Some providers do not. Anthropic has no JSON object mode: a `json_object` response format is refused before the request is sent, so send a [JSON Schema](/modes/json-schema) instead. For others, consider using tool calls to extract structured data, or use the Instructor layer above Polyglot for prompt-based fallback strategies.
 
 Query the exact offering through `ModelCatalog::find($driver, $model)->capabilities->jsonObject`.
 

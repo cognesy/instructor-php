@@ -106,7 +106,7 @@ it('serializes only known model facts', function () {
                 'inputImage' => 'supported',
                 'outputText' => 'supported',
             ],
-            'capabilities' => ['tools' => 'unknown', 'responseFormatWithTools' => 'unsupported', 'toolsWithReasoning' => 'unsupported'],
+            'capabilities' => ['tools' => 'unknown', 'responseFormatWithTools' => 'unsupported', 'toolsWithReasoning' => 'unsupported', 'forcedToolChoice' => 'unsupported'],
         ]],
     ]);
 
@@ -115,7 +115,7 @@ it('serializes only known model facts', function () {
         'model' => 'sparse-model',
         'limits' => ['maxOutput' => 2048],
         'modalities' => ['inputImage' => 'supported', 'outputText' => 'supported'],
-        'capabilities' => ['responseFormatWithTools' => 'unsupported', 'toolsWithReasoning' => 'unsupported'],
+        'capabilities' => ['forcedToolChoice' => 'unsupported', 'responseFormatWithTools' => 'unsupported', 'toolsWithReasoning' => 'unsupported'],
     ]);
 });
 

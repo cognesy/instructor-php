@@ -98,7 +98,7 @@ final class ResolutionSupport
             toolName: $this->config->toolName(),
             toolDescription: $this->config->toolDescription(),
             toolDefinitions: $this->toolDefinitionsForInstance($instance, $jsonSchema, $rendering),
-            responseFormat: $this->renderResponseFormat($jsonSchema, $schemaName),
+            responseFormat: $this->renderResponseFormat($rendering?->selfContainedJsonSchema() ?? $jsonSchema, $schemaName),
             config: $this->config,
             outputFormat: $this->resolveOutputFormat(
                 $outputFormat,

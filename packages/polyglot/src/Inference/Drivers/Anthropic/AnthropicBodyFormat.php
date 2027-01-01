@@ -10,6 +10,7 @@ use Cognesy\Polyglot\Inference\Config\LLMConfig;
 use Cognesy\Polyglot\Inference\Contracts\CanMapMessages;
 use Cognesy\Polyglot\Inference\Contracts\CanMapRequestBody;
 use Cognesy\Polyglot\Inference\Data\InferenceRequest;
+use Cognesy\Polyglot\Inference\Data\ResponseFormat;
 use Cognesy\Polyglot\Inference\Data\ToolDefinition;
 use InvalidArgumentException;
 
@@ -24,10 +25,10 @@ class AnthropicBodyFormat implements CanMapRequestBody
     #[\Override]
     public function toRequestBody(InferenceRequest $request): array
     {
-        if ($request->hasNonTextResponseFormat()) {
-            throw new InvalidArgumentException('Anthropic cannot render a non-text response format.');
-        }
-        $options = array_merge($this->config->options, $request->options());
+        $options = $this->withOutputFormat(
+            options: array_merge($this->config->options, $request->options()),
+            format: $request->withCacheApplied()->responseFormat(),
+        );
 
         $parallelToolCalls = (bool) ($options['parallel_tool_calls'] ?? $this->defaultParallelToolCalls);
         unset(
@@ -50,6 +51,27 @@ class AnthropicBodyFormat implements CanMapRequestBody
     }
 
     // INTERNAL /////////////////////////////////////////////
+
+    /**
+     * Adds the schema to the other `output_config` settings, such as `effort`. A raw format
+     * among the options wins, like every other raw option.
+     *
+     * @param array<string, mixed> $options
+     * @return array<string, mixed>
+     */
+    private function withOutputFormat(array $options, ResponseFormat $format): array
+    {
+        return match ($format->type()) {
+            'text' => $options,
+            'json_schema' => [...$options, 'output_config' => [
+                'format' => ['type' => 'json_schema', 'schema' => AnthropicJsonSchema::normalize($format->schema())],
+                ...($options['output_config'] ?? []),
+            ]],
+            default => throw new InvalidArgumentException(
+                "Anthropic has no response format '{$format->type()}'. Use a JSON Schema response format instead.",
+            ),
+        };
+    }
 
     protected function toTools(InferenceRequest $request): array
     {

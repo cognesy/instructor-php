@@ -34,6 +34,11 @@ model as a tool definition, and the model responds with a structured tool call.
 This is the default and the most reliable mode. It works well with OpenAI, Anthropic,
 Mistral, and other providers that support tool calling.
 
+Instructor forces the tool call, and some models refuse that. Anthropic's 5.1 and 5.2 Fable
+and Mythos models and its 5.5 and 5.6 Opus and Sonnet models do. When the model catalog says
+`forcedToolChoice: unsupported` for the model of the request, Instructor sends that request in
+`OutputMode::JsonSchema` instead, and your code stays the same.
+
 - [OpenAI Function Calling](https://platform.openai.com/docs/guides/function-calling)
 - [Anthropic Tool Use](https://docs.anthropic.com/en/docs/build-with-claude/tool-use)
 - [Mistral Function Calling](https://docs.mistral.ai/capabilities/function_calling/)
@@ -57,13 +62,14 @@ Uses strict JSON Schema enforcement, where supported. When the provider offers n
 JSON Schema mode, the response is guaranteed to match the schema. For providers without
 native support, behavior falls back to best-effort JSON output.
 
-This mode is currently best supported by newer OpenAI models. Check your provider's
+This mode is best supported by newer OpenAI and Anthropic models. Check your provider's
 documentation for compatibility.
 
 > OpenAI's JSON Schema mode does not support optional properties. If your schema requires
 > nullable fields, use `OutputMode::Tools` or `OutputMode::Json` instead.
 
 - [OpenAI Structured Outputs](https://platform.openai.com/docs/guides/structured-outputs)
+- [Anthropic Structured Outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs)
 
 
 ### `OutputMode::MdJson`

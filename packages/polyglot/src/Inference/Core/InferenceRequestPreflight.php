@@ -28,10 +28,17 @@ final readonly class InferenceRequestPreflight
         $this->assertAvailable($request->isStreamed(), $capabilities->streaming, 'streaming', $request);
         $this->assertAvailable($request->hasTools(), $capabilities->tools, 'tools', $request);
         $this->assertAvailable($request->hasToolChoice(), $capabilities->toolChoice, 'tool choice', $request);
+        $this->assertAvailable($this->forcesToolCall($request), $capabilities->forcedToolChoice, 'forced tool choice', $request);
         $this->assertResponseFormatWithTools($request);
         $this->assertToolsWithReasoning($request);
 
         return $this->applyResponseFormat($request);
+    }
+
+    private function forcesToolCall(InferenceRequest $request): bool {
+        $choice = $request->withCacheApplied()->toolChoice();
+
+        return $choice->isSpecific() || $choice->isRequired();
     }
 
     private function assertResponseFormatWithTools(InferenceRequest $request): void {

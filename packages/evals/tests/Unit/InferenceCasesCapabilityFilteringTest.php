@@ -8,7 +8,7 @@ use Cognesy\Polyglot\Inference\Models\ModelCatalog;
 
 describe('InferenceCases capability filtering', function () {
 
-    it('filters out JsonSchema mode for Anthropic', function () {
+    it('includes JsonSchema mode for Anthropic', function () {
         // Use preserve_keys: false to avoid key collision issues with generators
         $cases = iterator_to_array(InferenceCases::only(
             connections: ['anthropic'],
@@ -17,9 +17,7 @@ describe('InferenceCases capability filtering', function () {
 
         $modes = array_map(fn($case) => $case->mode, $cases);
 
-        // JsonSchema should be filtered out
-        expect($modes)->not->toContain(OutputMode::JsonSchema);
-        // Tools and Text should remain
+        expect($modes)->toContain(OutputMode::JsonSchema);
         expect($modes)->toContain(OutputMode::Tools);
         expect($modes)->toContain(OutputMode::Text);
     });
@@ -133,21 +131,21 @@ describe('InferenceCases capability filtering', function () {
     it('can disable capability filtering', function () {
         $filteredCases = iterator_to_array(InferenceCases::only(
             connections: ['anthropic'],
-            modes: [OutputMode::JsonSchema, OutputMode::Text],
+            modes: [OutputMode::Json, OutputMode::Text],
             filterByCapabilities: true,
         ), false);
 
         $unfilteredCases = iterator_to_array(InferenceCases::only(
             connections: ['anthropic'],
-            modes: [OutputMode::JsonSchema, OutputMode::Text],
+            modes: [OutputMode::Json, OutputMode::Text],
             filterByCapabilities: false,
         ), false);
 
-        // Unfiltered should have more cases (includes unsupported JsonSchema)
+        // Unfiltered should have more cases (includes unsupported Json)
         expect(count($unfilteredCases))->toBeGreaterThan(count($filteredCases));
 
         $unfilteredModes = array_map(fn($case) => $case->mode, $unfilteredCases);
-        expect($unfilteredModes)->toContain(OutputMode::JsonSchema);
+        expect($unfilteredModes)->toContain(OutputMode::Json);
     });
 
     it('generates InferenceCaseParams objects', function () {

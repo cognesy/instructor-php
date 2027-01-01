@@ -15,6 +15,16 @@ final readonly class SchemaRendering
         return $this->jsonSchema;
     }
 
+    /**
+     * The JSON Schema with the `$defs` that its references need. Tool parameters always carry
+     * them, and a response format, which has no other place for them, needs the same document.
+     */
+    public function selfContainedJsonSchema() : array {
+        $tool = $this->toolDefinitions->all()[0] ?? null;
+
+        return $tool?->parameters() ?? $this->jsonSchema;
+    }
+
     public function toolDefinitions() : ToolDefinitions {
         return $this->toolDefinitions;
     }

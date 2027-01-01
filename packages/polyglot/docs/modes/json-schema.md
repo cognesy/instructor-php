@@ -146,7 +146,16 @@ properties in `required`, and nullability must be written as a `null` type (the 
 Responses drivers (`openai-responses`, `openresponses`) rewrite the schema into that subset: every
 property becomes required, and `nullable: true` becomes `type: [T, "null"]` (with `null` appended
 to an `enum`). Optional PHP properties such as `?int $year = null` therefore come back as `null`
-instead of an invented value. Other providers receive the schema unchanged.
+instead of an invented value.
+
+The `anthropic` driver sends the schema as `output_config.format`. Anthropic accepts a smaller subset
+of JSON Schema and refuses the rest, so the driver closes every object with
+`additionalProperties: false`, writes `oneOf` as `anyOf` and `nullable: true` as a `null` type, and
+moves constraints that Anthropic does not enforce (such as `minimum` or `maxLength`) into the
+description, where the model can still read them. An `output_config` passed in the request options
+is merged on top of it. Properties that are not `required` stay optional.
+
+Other providers receive the schema unchanged.
 
 ## Provider Support
 
@@ -156,7 +165,7 @@ Provider support for JSON Schema varies significantly:
 |---|---|
 | OpenAI (GPT-4 and newer) | Full native support with strict mode |
 | Groq, Fireworks, and others | Varies -- check the exact `ModelCatalog` offering |
-| Anthropic | Not supported natively |
+| Anthropic | Native structured outputs on recent models; the schema is rewritten into the supported subset |
 
 You can query support programmatically:
 

@@ -12,6 +12,7 @@ use Cognesy\Polyglot\Inference\Config\LLMConfig;
 use Cognesy\Polyglot\Inference\Contracts\CanCreateInference;
 use Cognesy\Polyglot\Inference\Contracts\CanProcessInferenceRequest;
 use Cognesy\Polyglot\Inference\Contracts\CanProvideInferenceDrivers;
+use Cognesy\Polyglot\Inference\Contracts\CanProvideModelCapabilities;
 use Cognesy\Polyglot\Inference\Contracts\CanResolveLLMConfig;
 use Cognesy\Polyglot\Inference\Contracts\CanSignalInferenceCancellation;
 use Cognesy\Polyglot\Inference\Contracts\HasExplicitInferenceDriver;
@@ -21,13 +22,14 @@ use Cognesy\Polyglot\Inference\Data\InferenceExecution;
 use Cognesy\Polyglot\Inference\Data\InferenceRequest;
 use Cognesy\Polyglot\Inference\Drivers\BaseInferenceRequestDriver;
 use Cognesy\Polyglot\Inference\Events\InferenceDriverBuilt;
+use Cognesy\Polyglot\Inference\Models\ModelCapabilities;
 use Cognesy\Polyglot\Inference\Models\ModelCatalog;
 use Cognesy\Polyglot\Support\Redaction\SensitiveDataRedactor;
 use Cognesy\Polyglot\Support\Retry\CanDelayRetries;
 use InvalidArgumentException;
 use Override;
 
-final class InferenceRuntime implements CanCreateInference
+final class InferenceRuntime implements CanCreateInference, CanProvideModelCapabilities
 {
     private readonly ?ModelCatalog $models;
     private readonly InferenceRequestPreflight $preflight;
@@ -48,10 +50,7 @@ final class InferenceRuntime implements CanCreateInference
 
     #[Override]
     public function create(InferenceRequest $request): PendingInference {
-        $model = match ($request->model()) {
-            '' => $this->defaultModel,
-            default => $request->model(),
-        };
+        $model = $this->effectiveModel($request->model());
         $request = $request->withModel($model);
         if ($this->models !== null) {
             $request = $request->withModelProfile($this->models->find($this->driverName, $model));
@@ -65,6 +64,17 @@ final class InferenceRuntime implements CanCreateInference
             cancellation: $this->cancellation,
             retryDelay: $this->retryDelay,
         );
+    }
+
+    /** Reads the packaged model records when the application gave no catalog of its own. */
+    #[Override]
+    public function modelCapabilities(string $model): ModelCapabilities {
+        $model = $this->effectiveModel($model);
+
+        return match (true) {
+            $this->driverName === '', $model === '' => new ModelCapabilities(),
+            default => ($this->models ?? ModelCatalog::discover())->find($this->driverName, $model)->capabilities,
+        };
     }
 
     /**
@@ -172,6 +182,13 @@ final class InferenceRuntime implements CanCreateInference
     public function wiretap(callable $listener): InferenceRuntime {
         $this->events->wiretap($listener);
         return $this;
+    }
+
+    private function effectiveModel(string $requestedModel): string {
+        return match ($requestedModel) {
+            '' => $this->defaultModel,
+            default => $requestedModel,
+        };
     }
 
     private static function resolveHttpClient(
