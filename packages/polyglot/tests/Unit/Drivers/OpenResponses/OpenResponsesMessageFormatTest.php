@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Cognesy\Polyglot\Tests\Unit\Drivers\OpenResponses;
 
+use Cognesy\Messages\Content;
+use Cognesy\Messages\ContentPart;
+use Cognesy\Messages\Message;
 use Cognesy\Messages\Messages;
 use Cognesy\Polyglot\Inference\Drivers\OpenResponses\OpenResponsesMessageFormat;
 use PHPUnit\Framework\TestCase;
@@ -182,7 +185,27 @@ class OpenResponsesMessageFormatTest extends TestCase
         $this->assertEquals('message', $result[0]['type']);
         $this->assertCount(2, $result[0]['content']);
         $this->assertEquals('input_text', $result[0]['content'][0]['type']);
-        $this->assertEquals('input_image', $result[0]['content'][1]['type']);
+        $this->assertSame(
+            ['type' => 'input_image', 'image_url' => 'https://example.com/image.jpg'],
+            $result[0]['content'][1],
+        );
+    }
+
+    public function test_sends_images_as_url_strings_with_detail_next_to_them(): void
+    {
+        $message = new Message(role: 'user', content: new Content(
+            new ContentPart('image_url', ['image_url' => 'https://example.com/a.jpg']),
+            ContentPart::imageUrl('data:image/png;base64,AAAA'),
+            new ContentPart('image_url', ['image_url' => ['url' => 'https://example.com/b.jpg', 'detail' => 'low']]),
+            new ContentPart('image_url', ['image_url' => ['url' => 'https://example.com/c.jpg'], 'detail' => 'high']),
+        ));
+
+        $this->assertSame([
+            ['type' => 'input_image', 'image_url' => 'https://example.com/a.jpg'],
+            ['type' => 'input_image', 'image_url' => 'data:image/png;base64,AAAA'],
+            ['type' => 'input_image', 'image_url' => 'https://example.com/b.jpg', 'detail' => 'low'],
+            ['type' => 'input_image', 'image_url' => 'https://example.com/c.jpg', 'detail' => 'high'],
+        ], $this->messageFormat->map(new Messages($message))[0]['content']);
     }
 
     public function test_preserves_empty_messages_as_message_items(): void

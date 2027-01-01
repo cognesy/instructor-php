@@ -436,9 +436,8 @@
                             {
                                 "type": "image",
                                 "source": {
-                                    "type": "base64",
-                                    "media_type": "",
-                                    "data": ""
+                                    "type": "url",
+                                    "url": "https://example.test/cat.png"
                                 }
                             }
                         ]
@@ -10079,9 +10078,7 @@
                             },
                             {
                                 "type": "input_image",
-                                "image_url": {
-                                    "url": "https://example.test/cat.png"
-                                }
+                                "image_url": "https://example.test/cat.png"
                             }
                         ]
                     },
@@ -10573,9 +10570,7 @@
                             },
                             {
                                 "type": "input_image",
-                                "image_url": {
-                                    "url": "https://example.test/cat.png"
-                                }
+                                "image_url": "https://example.test/cat.png"
                             }
                         ]
                     },
@@ -12714,9 +12709,7 @@
                             },
                             {
                                 "type": "input_image",
-                                "image_url": {
-                                    "url": "https://example.test/cat.png"
-                                }
+                                "image_url": "https://example.test/cat.png"
                             }
                         ]
                     },
