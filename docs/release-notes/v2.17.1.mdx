@@ -1,0 +1,65 @@
+---
+title: 'v2.17.1'
+---
+
+v2.17.1 is a maintenance release for Instructor and Polyglot. Structured output works again with
+default settings on Anthropic's newest models, and Polyglot can send JSON Schema response formats
+to Anthropic.
+
+## Structured Output on Anthropic's Newest Models
+
+Anthropic's `claude-fable-5-1`, `claude-fable-5-2`, `claude-mythos-5-1`, `claude-mythos-5-2`,
+`claude-opus-5-5`, `claude-opus-5-6`, `claude-sonnet-5-5` and `claude-sonnet-5-6` refuse requests
+that force a tool call:
+
+```text
+tool_choice: type "tool" and "any" are not supported for this model.
+```
+
+Instructor forces a tool call in its default mode, `OutputMode::Tools`, so every structured output
+request to these models failed with HTTP 400. The other modes did not help: `OutputMode::JsonSchema`
+stopped with "Anthropic cannot render a non-text response format."
+
+Instructor now sends the schema of such a request as a response format, as if
+`OutputMode::JsonSchema` had been chosen. It decides per request, so `withModel(...)` is taken into
+account. Your code does not change. Models that accept a forced tool call are called as before.
+
+## Anthropic Structured Outputs in Polyglot
+
+`ResponseFormat::jsonSchema(...)` now works with the `anthropic` driver, which sends it as
+`output_config.format`. Anthropic accepts a subset of JSON Schema and refuses the rest, so the
+driver rewrites the schema first:
+
+- every object gets `additionalProperties: false`,
+- `oneOf` becomes `anyOf`, and `nullable: true` becomes a `null` type,
+- constraints that Anthropic does not enforce, such as `minimum` or `maxLength`, move into the
+  description, where the model can still read them. Instructor validates the answer as before.
+
+An `output_config` in the request options is merged on top. Anthropic has no JSON object mode, so
+`ResponseFormat::jsonObject()` is still refused before the request is sent, now with a message that
+names the alternative.
+
+## Model Catalog
+
+- Model capabilities gain a `forcedToolChoice` support fact. It is `unsupported` for the eight
+  models above, which now have catalog records.
+- With a model profile attached, a request that forces a tool call on such a model is refused before
+  it is sent.
+- `InferenceRuntime::modelCapabilities($model)` returns what the catalog knows about a model. The
+  new `CanProvideModelCapabilities` contract describes it.
+
+## Object References
+
+With `useObjectReferences` enabled, the schema sent as a response format had `$ref` entries without
+the `$defs` that they point to. It now carries them, for every provider.
+
+## Upgrade Notes
+
+- Anthropic refuses some large schemas with "Schema is too complex for compilation." If that happens,
+  simplify the response model or use `OutputMode::MdJson`.
+- Anthropic cannot return objects with arbitrary keys in this mode. Give such data named properties,
+  or a list of key and value pairs.
+- A catalog of your own replaces the bundled one. Add `forcedToolChoice: unsupported` to its records
+  for these models to get the new behavior.
+- A custom `CanCreateInference` implementation keeps the old behavior unless it also implements
+  `CanProvideModelCapabilities`.
